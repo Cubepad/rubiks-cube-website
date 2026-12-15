@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActionIcon, SegmentedControl, Tooltip } from "@mantine/core";
 import {
   IconChevronLeft,
@@ -29,7 +29,17 @@ function litTiles(move: number, moveCount: number) {
   );
 }
 
-function LessonPlayer({ alg = "", speed = 0.8, ...options }: CubeOptions) {
+interface LessonPlayerProps extends CubeOptions {
+  /** Set to false to keep the moves secret. They play once it changes to true */
+  revealed?: boolean;
+}
+
+function LessonPlayer({
+  alg = "",
+  speed = 0.8,
+  revealed,
+  ...options
+}: LessonPlayerProps) {
   const [speedFactor, setSpeedFactor] = useState("1");
   const { containerRef, player, ready } = useCubePlayer({
     ...options,
@@ -39,6 +49,10 @@ function LessonPlayer({ alg = "", speed = 0.8, ...options }: CubeOptions) {
   const { playing, atStart, atEnd } = usePlayback(player);
   const currentMove = useCurrentMove(player);
   const moves = alg.split(/\s+/).filter(Boolean);
+
+  useEffect(() => {
+    if (revealed) player?.play();
+  }, [revealed, player]);
 
   const step = (direction: number) =>
     player?.controller.animationController.play({
@@ -73,7 +87,7 @@ function LessonPlayer({ alg = "", speed = 0.8, ...options }: CubeOptions) {
         />
       </div>
 
-      {moves.length > 0 && (
+      {moves.length > 0 && revealed !== false && (
         <>
           <div className={classes.controls}>
             <Tooltip label="Back to the start" radius="md">

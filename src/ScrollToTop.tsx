@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useLocation } from "react-router";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
 
-  useEffect(() => {
+  // Before the new page is drawn, so it never shows up already scrolled
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 

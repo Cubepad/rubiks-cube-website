@@ -1,8 +1,16 @@
-import { memo, useMemo, type Dispatch, type SetStateAction } from "react";
+import {
+  lazy,
+  memo,
+  Suspense,
+  useMemo,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import {
   Button,
   Card,
   CloseButton,
+  EmptyState,
   Flex,
   Group,
   Stack,
@@ -10,9 +18,9 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { LineChart } from "@mantine/charts";
 import { useMediaQuery } from "@mantine/hooks";
-import { IconTrash } from "@tabler/icons-react";
+import { IconChartLine, IconStopwatch, IconTrash } from "@tabler/icons-react";
+import { loadOrRefresh } from "./loadOrRefresh";
 import {
   bestTime,
   calculateAverage,
@@ -20,6 +28,9 @@ import {
   type SolveTime,
 } from "./solveTimes";
 import classes from "./Timer.module.css";
+
+// The graph is the heaviest part of the page, so the timer doesn't wait for it
+const SolveChart = lazy(loadOrRefresh(() => import("./SolveChart")));
 
 type SetTimes = Dispatch<SetStateAction<SolveTime[]>>;
 
@@ -123,7 +134,7 @@ const TimerResults = memo(function TimerResults({
   showAverages,
   showChart,
 }: TimerResultsProps) {
-  const isMobile = useMediaQuery("(max-width: 768px)");
+  const isMobile = useMediaQuery("(max-width: 62em)");
 
   const { pb, ao5, ao12, ao100, ao5pb } = useMemo(() => {
     const counted = times.map((t) => (t.penalty === "DNF" ? Infinity : t.time));
@@ -136,17 +147,7 @@ const TimerResults = memo(function TimerResults({
     };
   }, [times]);
 
-  const chartData = useMemo(
-    () =>
-      times
-        .slice(0, 1000)
-        .reverse() // Newest on the right
-        .map((solve, index) => ({
-          index: index + 1,
-          time: solve.penalty === "DNF" ? null : (solve.time / 1000).toFixed(2),
-        })),
-    [times]
-  );
+  const finished = times.filter(({ penalty }) => penalty !== "DNF").length;
 
   return (
     <Flex
@@ -165,16 +166,27 @@ const TimerResults = memo(function TimerResults({
         >
           <Flex justify="space-between" mb="md">
             <Title order={3}>Times</Title>
-            <Button
-              leftSection={<IconTrash size="1rem" />}
-              variant="light"
-              radius="md"
-              size="sm"
-              onClick={() => setTimes([])}
-            >
-              Clear All
-            </Button>
+            {times.length > 0 && (
+              <Button
+                leftSection={<IconTrash size="1rem" />}
+                variant="light"
+                radius="md"
+                size="sm"
+                onClick={() => setTimes([])}
+              >
+                Clear All
+              </Button>
+            )}
           </Flex>
+          {times.length === 0 && (
+            <EmptyState
+              className={classes.empty}
+              icon={<IconStopwatch />}
+              withIndicatorBackground
+              title="No times yet"
+              description="Scramble your cube, hold the pad, then let go to start your first solve."
+            />
+          )}
           <Stack>
             {times.slice(0, 1000).map((solve, index) => (
               // Numbered from the first solve, so adding one keeps the rest
@@ -238,21 +250,20 @@ const TimerResults = memo(function TimerResults({
           <Title mb="md" order={3}>
             Graph
           </Title>
-          <LineChart
-            h={300}
-            data={chartData}
-            dataKey="index"
-            series={[{ name: "time", label: "Solve Time", color: "blue" }]}
-            curveType="natural"
-            tooltipAnimationDuration={200}
-            unit="s"
-            xAxisProps={{
-              tick: false, // Hide the x-axis numbers (ticks)
-            }}
-            yAxisProps={{
-              domain: ["auto", "auto"], // Dynamically adjust y-axis based on data
-            }}
-          />
+          {finished < 2 ? (
+            <EmptyState
+              className={classes.empty}
+              icon={<IconChartLine />}
+              withIndicatorBackground
+              title={finished === 0 ? "Nothing to graph yet" : "One more to go"}
+              description="Finish two solves to see how your times change."
+            />
+          ) : (
+            // Keeps its space while the graph loads
+            <Suspense fallback={<div style={{ height: 300 }} />}>
+              <SolveChart times={times} />
+            </Suspense>
+          )}
         </Card>
       )}
     </Flex>
