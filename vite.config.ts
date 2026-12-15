@@ -5,10 +5,11 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   build: {
-    // Preloading from JS also needs `document`, so only preload from the HTML.
+    // Preloading needs `document`, which cubing's worker doesn't have. Only the
+    // HTML and the main chunk, which opens the pages, may preload.
     modulePreload: {
-      resolveDependencies: (_file, deps, { hostType }) =>
-        hostType === 'html' ? deps : [],
+      resolveDependencies: (_file, deps, { hostId, hostType }) =>
+        hostType === 'html' || /(^|\/)index-/.test(hostId) ? deps : [],
     },
     rolldownOptions: {
       output: {

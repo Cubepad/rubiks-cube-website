@@ -17,6 +17,7 @@ const groups = [
     title: "More",
     links: [
       { label: "Cube basics", link: "/cube-basics" },
+      { label: "Practice", link: "/practice" },
       { label: "Solve timer", link: "/timer" },
       { label: "Why learn", link: "/why-learn" },
     ],

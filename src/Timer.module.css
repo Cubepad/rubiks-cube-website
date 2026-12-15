@@ -12,17 +12,47 @@
   pointer-events: none;
 }
 
+/* As wide as the pad below it */
 .scramble {
-  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  max-width: 44rem;
+  margin: 0 auto 1.25rem;
+
+  @media (max-width: 48em) {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+.scrambleInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  @media (max-width: 48em) {
+    align-items: center;
+  }
+}
+
+.scrambledCube {
+  flex: none;
+  width: 11rem;
+  aspect-ratio: 1;
 }
 
 .scrambleText {
-  max-width: 46rem;
   font-size: clamp(1.125rem, 2vw, 1.5rem);
   font-weight: 600;
   line-height: 1.5;
-  text-align: center;
   text-wrap: balance;
+
+  @media (max-width: 48em) {
+    text-align: center;
+  }
   color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
 }
 
@@ -85,12 +115,40 @@
 }
 
 .timerSection {
+  display: flex;
+  flex-direction: column;
   height: 388px;
   overflow-y: auto;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 62em) {
   .timeSectionContainer {
     flex-direction: column;
+  }
+}
+
+.empty {
+  margin: auto;
+  text-wrap: balance;
+}
+
+/* Lines up the first icon with the scramble above it */
+.tools {
+  margin-left: -0.125rem;
+}
+
+.zoom {
+  --brush: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.06));
+
+  & rect,
+  & :global(.recharts-brush-slide) {
+    fill: var(--brush);
+    fill-opacity: 1;
+    stroke: none;
+  }
+
+  & :global(.recharts-brush-traveller) rect {
+    fill: var(--mantine-color-blue-6);
+    rx: 3px;
   }
 }

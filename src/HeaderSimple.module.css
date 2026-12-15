@@ -8,7 +8,10 @@
 }
 
 /* Taken out of the flow, so it can grow without pushing the page down */
+
 .bar {
+  /* On the element with the blur: on one around it, the blur would stop working */
+  view-transition-name: site-header;
   position: absolute;
   inset: 0 0 auto;
   height: 100%;

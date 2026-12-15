@@ -19,6 +19,7 @@ const links = [
   { link: "/", label: "Home" },
   { link: "/cube-basics", label: "Cube Basics" },
   { link: "/tutorials", label: "Tutorials" },
+  { link: "/practice", label: "Practice" },
   { link: "/timer", label: "Timer" },
 ];
 
@@ -85,7 +86,11 @@ export function HeaderSimple() {
   const opened = menuOpened && isMobile;
   const { pathname } = useLocation();
   const colorScheme = useComputedColorScheme("light");
-  const stage = stages.find(({ link }) => link === pathname);
+  // Practice is about the last layer, so it shares its color
+  const stage =
+    pathname === "/practice"
+      ? stages[2]
+      : stages.find(({ link }) => link === pathname);
 
   const isActive = (link: string) =>
     pathname === link ||
@@ -143,7 +148,7 @@ export function HeaderSimple() {
                 component={Link}
                 to="/cube-basics"
                 radius={10}
-                visibleFrom="sm"
+                visibleFrom="md"
               >
                 Start Learning
               </Button>

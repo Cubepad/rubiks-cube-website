@@ -1,13 +1,19 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
-  Stack,
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
+import {
   Container,
   Popover,
   Text,
   Anchor,
   Group,
   ActionIcon,
-  Flex,
   Tooltip,
 } from "@mantine/core";
 import {
@@ -20,10 +26,14 @@ import {
 import { Link } from "react-router";
 import { randomScrambleForEvent } from "cubing/scramble";
 import { useMediaQuery } from "@mantine/hooks";
+import { loadOrRefresh } from "./loadOrRefresh";
 import TimerClock from "./TimerClock";
 import TimerResults from "./TimerResults";
 import { bestTime, type SolveTime } from "./solveTimes";
 import classes from "./Timer.module.css";
+
+// The timer doesn't wait for the cube to load
+const ScrambledCube = lazy(loadOrRefresh(() => import("./ScrambledCube")));
 
 // How long the pad is held before letting go starts the timer
 const HOLD_TIME = 300;
@@ -33,7 +43,8 @@ type Hold = "none" | "holding" | "ready";
 export default function Timer() {
   const [time, setTime] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-  const [scramble, setScramble] = useState("Generating scramble...");
+  const [scramble, setScramble] = useState("");
+  const [scrambleFailed, setScrambleFailed] = useState(false);
   const scrambleRequestRef = useRef(0);
   const [times, setTimes] = useState<SolveTime[]>(() => {
     const savedTimes = localStorage.getItem("cubeTimes");
@@ -53,15 +64,15 @@ export default function Timer() {
   const newScramble = useCallback(async () => {
     // Scrambles are generated in the background, so ignore any but the latest
     const request = ++scrambleRequestRef.current;
-    let next: string;
+    let next = "";
     try {
       next = (await randomScrambleForEvent("333")).toString();
     } catch (error) {
       console.error(error);
-      next = "Couldn't generate a scramble. Try refreshing it.";
     }
     if (request === scrambleRequestRef.current) {
       setScramble(next);
+      setScrambleFailed(next === "");
     }
   }, []);
 
@@ -187,71 +198,80 @@ export default function Timer() {
       className={classes.timer}
       data-running={isRunning || undefined}
     >
-      <Stack
-        align="center"
-        justify="center"
-        className={classes.scramble}
-        data-quiet
-      >
-        <Flex direction="row" align="center" gap="xs">
-          <Text className={classes.scrambleText}>{scramble}</Text>
-          <Popover
-            width={220}
-            radius="md"
-            position="bottom"
-            withArrow
-            shadow="md"
-          >
-            <Popover.Target>
-              <ActionIcon variant="transparent" size="sm">
-                <IconHelp />
+      <div className={classes.scramble} data-quiet>
+        <div className={classes.scrambleInfo}>
+          <Text className={classes.scrambleText}>
+            {scrambleFailed
+              ? "Couldn't generate a scramble. Try refreshing it."
+              : scramble || "Generating scramble..."}
+          </Text>
+
+          <Group gap="sm" className={classes.tools}>
+            <Tooltip radius="md" label="Refresh Scramble">
+              <ActionIcon variant="transparent" onClick={newScramble}>
+                <IconRefresh />
               </ActionIcon>
-            </Popover.Target>
-            <Popover.Dropdown>
-              <Text size="sm">
-                This is the scramble to mix up the cube before a solve. Refer to
-                the{" "}
-                <Anchor component={Link} to="/cube-basics">
-                  Cube Basics
-                </Anchor>{" "}
-                section to learn how to read the notation. It should be
-                scrambled with green facing you and white on top.
-              </Text>
-            </Popover.Dropdown>
-          </Popover>
-        </Flex>
-        <Group>
-          <Tooltip radius="md" label="Refresh Scramble">
-            <ActionIcon variant="transparent" size="sm" onClick={newScramble}>
-              <IconRefresh />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip radius="md" label="Times List">
-            <ActionIcon
-              variant="transparent"
-              onClick={() => setShowList(!showList)}
+            </Tooltip>
+            <Tooltip radius="md" label="Times List">
+              <ActionIcon
+                variant="transparent"
+                onClick={() => setShowList(!showList)}
+              >
+                <IconList />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip radius="md" label="Statistics">
+              <ActionIcon
+                variant="transparent"
+                onClick={() => setShowAverages(!showAverages)}
+              >
+                <IconDeviceDesktopAnalytics />
+              </ActionIcon>
+            </Tooltip>
+            <Tooltip radius="md" label="Graph">
+              <ActionIcon
+                variant="transparent"
+                onClick={() => setShowChart(!showChart)}
+              >
+                <IconChartLine />
+              </ActionIcon>
+            </Tooltip>
+            <Popover
+              width={220}
+              radius="md"
+              position="bottom"
+              withArrow
+              shadow="md"
             >
-              <IconList />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip radius="md" label="Statistics">
-            <ActionIcon
-              variant="transparent"
-              onClick={() => setShowAverages(!showAverages)}
-            >
-              <IconDeviceDesktopAnalytics />
-            </ActionIcon>
-          </Tooltip>
-          <Tooltip radius="md" label="Graph">
-            <ActionIcon
-              variant="transparent"
-              onClick={() => setShowChart(!showChart)}
-            >
-              <IconChartLine />
-            </ActionIcon>
-          </Tooltip>
-        </Group>
-      </Stack>
+              <Popover.Target>
+                <ActionIcon
+                  variant="transparent"
+                  aria-label="About the scramble"
+                >
+                  <IconHelp />
+                </ActionIcon>
+              </Popover.Target>
+              <Popover.Dropdown>
+                <Text size="sm">
+                  This is the scramble to mix up the cube before a solve. Refer
+                  to the{" "}
+                  <Anchor component={Link} to="/cube-basics">
+                    Cube Basics
+                  </Anchor>{" "}
+                  section to learn how to read the notation. Start with a solved
+                  cube, green facing you and white on top. Yours should end up
+                  looking like the one shown here.
+                </Text>
+              </Popover.Dropdown>
+            </Popover>
+          </Group>
+        </div>
+        <div className={classes.scrambledCube}>
+          <Suspense fallback={null}>
+            <ScrambledCube scramble={scramble} />
+          </Suspense>
+        </div>
+      </div>
 
       <div
         className={classes.pad}

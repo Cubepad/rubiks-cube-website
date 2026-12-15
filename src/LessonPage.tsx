@@ -59,9 +59,9 @@ function LessonPage({ stage, title, intro, children }: LessonPageProps) {
             <strong>{next.title}</strong>
           </Link>
         ) : (
-          <Link to="/timer" className={classes.moreLink}>
-            <span>You can solve it now</span>
-            <strong>Time yourself</strong>
+          <Link to="/practice" className={classes.moreLink}>
+            <span>Make it stick</span>
+            <strong>Practice the cases</strong>
           </Link>
         )}
       </nav>
