@@ -3,6 +3,8 @@ import { TwistyPlayer, type TwistyPlayerConfig } from "cubing/twisty";
 import { roundCube } from "./roundCube";
 
 export interface CubeOptions {
+  /** How many pieces wide the cube is */
+  size?: 2 | 3;
   alg?: string;
   setupAlg?: string;
   stickering?: string;
@@ -22,6 +24,7 @@ function updatePlayer(player: TwistyPlayer, config: TwistyPlayerConfig) {
 // Creates a cube inside the element that gets `containerRef`. Changing the moves
 // makes a new cube, while colours and speed update the one already on screen.
 export function useCubePlayer({
+  size = 3,
   alg = "",
   setupAlg = "",
   stickering = "full",
@@ -38,6 +41,7 @@ export function useCubePlayer({
     (container: HTMLDivElement | null) => {
       if (!container) return;
       const newPlayer = new TwistyPlayer({
+        // A 2x2 is a 3x3 that only shows its corners
         puzzle: "3x3x3",
         alg,
         experimentalSetupAlg: setupAlg,
@@ -50,7 +54,7 @@ export function useCubePlayer({
       if (startAtEnd) newPlayer.jumpToEnd();
       container.appendChild(newPlayer);
       setPlayer(newPlayer);
-      roundCube(newPlayer)
+      roundCube(newPlayer, size)
         .catch(() => {
           // Only the look changes, so the cube still works without it
         })
@@ -62,7 +66,7 @@ export function useCubePlayer({
         setPlayer(null);
       };
     },
-    [alg, setupAlg, hintFacelets, dragInput, startAtEnd]
+    [size, alg, setupAlg, hintFacelets, dragInput, startAtEnd]
   );
 
   useEffect(() => {

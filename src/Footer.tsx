@@ -11,6 +11,7 @@ const groups = [
       { label: "White cross", link: "/3x3/cross" },
       { label: "First two layers", link: "/3x3/lbl" },
       { label: "Last layer", link: "/3x3/last-layer" },
+      { label: "The 2x2", link: "/2x2" },
     ],
   },
   {

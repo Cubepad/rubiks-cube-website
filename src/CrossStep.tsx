@@ -66,6 +66,9 @@ const cases = steps.map((step, index) => ({
   ),
 }));
 
+// Both sides of the four white edges, and the centers they have to match
+const crossPieces = "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------";
+
 function CrossStep() {
   return (
     <LessonSection
@@ -73,7 +76,7 @@ function CrossStep() {
       intro="Follow this cube from fully scrambled to a finished cross."
       cases={cases}
       inOrder
-      focus={{ label: "Only show the cross pieces", stickering: "Daisy" }}
+      focus={{ label: "Only show the cross pieces", mask: crossPieces }}
     />
   );
 }

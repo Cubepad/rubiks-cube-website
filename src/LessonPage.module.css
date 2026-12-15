@@ -29,15 +29,16 @@
   font-size: 0.9375rem;
   font-weight: 600;
   color: #111113;
+  background-color: var(--color);
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
 }
 
-.stage:not([aria-current], :hover) .sticker {
+.stages:has([aria-current]) .stage:not([aria-current], :hover) .sticker {
   opacity: 0.55;
 }
 
 /* On a phone, only the current lesson is spelled out */
-.stage:not([aria-current]) .stageTitle {
+.stages:has([aria-current]) .stage:not([aria-current]) .stageTitle {
   @media (max-width: 36em) {
     position: absolute;
     width: 1px;

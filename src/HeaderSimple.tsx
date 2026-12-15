@@ -11,7 +11,7 @@ import { IconMoonFilled, IconSunFilled } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link, useLocation } from "react-router";
 import Glow from "./Glow";
-import { stages } from "./stages";
+import { stages, twoByTwo } from "./stages";
 import { ThemeLogo } from "./ThemeLogo";
 import classes from "./HeaderSimple.module.css";
 
@@ -90,11 +90,11 @@ export function HeaderSimple() {
   const stage =
     pathname === "/practice"
       ? stages[2]
-      : stages.find(({ link }) => link === pathname);
+      : [...stages, twoByTwo].find(({ link }) => link === pathname);
 
   const isActive = (link: string) =>
     pathname === link ||
-    (link === "/tutorials" && pathname.startsWith("/3x3/"));
+    (link === "/tutorials" && /^\/(2x2|3x3)(\/|$)/.test(pathname));
 
   useEffect(() => {
     if (!opened) return;

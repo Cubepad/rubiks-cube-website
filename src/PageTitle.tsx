@@ -9,6 +9,7 @@ const titles: Record<string, string> = {
   "/3x3/cross": "Solving the White Cross | Cubepad",
   "/3x3/lbl": "Solving the First Two Layers | Cubepad",
   "/3x3/last-layer": "Solving the Last Layer | Cubepad",
+  "/2x2": "Solving the 2x2 Cube | Cubepad",
   "/practice": "Practice the Last Layer | Cubepad",
   "/timer": "Rubik's Cube Timer | Cubepad",
 };
