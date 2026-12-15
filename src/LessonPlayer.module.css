@@ -1,0 +1,49 @@
+.player {
+  width: 100%;
+}
+
+.cube {
+  width: min(78%, 23rem);
+  margin: 0 auto 3.25rem;
+}
+
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 0.4375rem;
+  margin: 0;
+  padding: 1.25rem;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.move {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  font-size: 0.9375rem;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border-top: 1px solid var(--line);
+
+  & > :last-child {
+    justify-self: end;
+  }
+
+  @media (max-width: 36em) {
+    grid-template-columns: auto 1fr auto;
+    padding-inline: 0.75rem;
+  }
+}
+
+.transport {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}

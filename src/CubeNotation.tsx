@@ -1,17 +1,11 @@
-import { useEffect, useRef } from "react";
-import {
-  Box,
-  Title,
-  Text,
-  Card,
-  Group,
-  Container,
-  Flex,
-  Button,
-} from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
-import classes from "./CubeNotation.module.css";
-import { TwistyPlayer } from "cubing/twisty";
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@mantine/core";
+import CubeOnPad from "./CubeOnPad";
+import Section from "./Section";
+import { useCubePlayer } from "./useCubePlayer";
+import keys from "./Key.module.css";
+import section from "./Section.module.css";
+import classes from "./CubeBasics.module.css";
 
 interface NotationItem {
   move: string;
@@ -53,7 +47,7 @@ const notationCategories: NotationCategory[] = [
   {
     title: "Double Moves",
     description:
-      "180-degree rotations of a single face, denoted by a '2' after the letter. Double Moves are considered a single move",
+      "180-degree rotations of a single face, denoted by a '2' after the letter. Double Moves are considered a single move.",
     notations: [
       { move: "R2", description: "Right face 180 degrees" },
       { move: "L2", description: "Left face 180 degrees" },
@@ -95,135 +89,107 @@ const notationCategories: NotationCategory[] = [
   },
 ];
 
-const NotationCard = ({ move, description }: NotationItem) => {
-  const playerRef = useRef<HTMLDivElement>(null);
-  const twistyPlayerRef = useRef<TwistyPlayer | null>(null);
+const notations = notationCategories.flatMap(({ notations }) => notations);
+
+// The move for a key on the keyboard: R turns the right face, Shift+R turns it
+// back the other way
+function moveForKey({ key, shiftKey }: KeyboardEvent) {
+  const letter = /^[xyz]$/i.test(key) ? key.toLowerCase() : key.toUpperCase();
+  const move = shiftKey && /^[RLUDFB]$/.test(letter) ? `${letter}'` : letter;
+  return notations.find((notation) => notation.move === move);
+}
+
+function CubeNotations() {
+  const { containerRef, player, ready } = useCubePlayer({ speed: 1.2 });
+  const [last, setLast] = useState<NotationItem | null>(null);
+
+  const turn = useCallback(
+    (notation: NotationItem) => {
+      player?.experimentalAddMove(notation.move);
+      setLast(notation);
+    },
+    [player]
+  );
 
   useEffect(() => {
-    if (playerRef.current) {
-      playerRef.current.innerHTML = "";
-      const player = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: move,
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        tempoScale: 0.8,
-      });
-      twistyPlayerRef.current = player;
-      playerRef.current.appendChild(player);
-    }
-  }, [move]);
-
-  const handleReset = () => {
-    if (twistyPlayerRef.current) {
-      twistyPlayerRef.current.timestamp = 0;
-    }
-  };
-
-  const handlePlay = () => {
-    if (twistyPlayerRef.current) {
-      twistyPlayerRef.current.play();
-    }
-  };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat)
+        return;
+      const notation = moveForKey(event);
+      if (notation) turn(notation);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [turn]);
 
   return (
-    <Card shadow="sm" padding="lg" radius="lg" withBorder>
-      <Card.Section>
-        <div
-          ref={playerRef}
-          style={{
-            width: "100%",
-            height: "200px",
-            display: "flex",
-            justifyContent: "center",
-          }}
-        ></div>
-      </Card.Section>
-      <Group gap="md" mt="md" mb="xs">
-        <Text className={classes.notationMove} fw={700} size="1.75rem">
-          {move}
-        </Text>
-      </Group>
-      <Text size="sm" mb="md">
-        {description}
-      </Text>
-      <Group gap="sm">
-        <Button radius="md" variant="light" color="blue" onClick={handlePlay}>
-          Play
-        </Button>
-        <Button
-          radius="md"
-          variant="outline"
-          color="gray"
-          onClick={handleReset}
-        >
-          Reset
-        </Button>
-      </Group>
-    </Card>
-  );
-};
+    <Section
+      title="Rubik's Cube Move Notations"
+      intro="Each face of the cube is represented by a letter, and specific symbols indicate how to rotate it. These notations are used to turn the cube and read algorithms. Press a key to try it."
+    >
+      <div className={section.split}>
+        <div className={`${section.panel} ${classes.stickyPanel}`}>
+          <div className={classes.cube}>
+            <CubeOnPad
+              containerRef={containerRef}
+              player={player}
+              ready={ready}
+            />
+          </div>
+          <div className={classes.footer}>
+            <span className={classes.last} aria-live="polite">
+              {last ? (
+                <>
+                  <strong>{last.move}</strong>
+                  {last.description}
+                </>
+              ) : (
+                "Press a key to turn the cube"
+              )}
+            </span>
+            <Button
+              variant="default"
+              radius={10}
+              disabled={!last}
+              onClick={() => {
+                player?.experimentalModel.alg.set("");
+                setLast(null);
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
 
-const CubeNotations = () => {
-  const isMobile = useMediaQuery("(max-width: 768px)");
-  const isTablet = useMediaQuery("(max-width: 1024px)");
-
-  return (
-    <Container size="xl" className={classes.container}>
-      <Title
-        order={2}
-        mb="xs"
-        mt="3rem"
-        style={{ fontSize: isMobile ? "2rem" : "2.75rem" }}
-        className={classes.title}
-        ta="center"
-        lts="-0.05em"
-      >
-        Rubik's Cube Move Notations
-      </Title>
-      <Text className={classes.description} ta="center" mb="xl">
-        Rubik's Cube notation is a system used to describe the movements of the cube's faces. Each face of the cube is represented by a letter, and specific symbols indicate how to rotate
-        These notations are used to turn the cube and read algorithms.
-      </Text>
-      {notationCategories.map((category, index) => (
-        <Box key={index} mb="xl">
-          <Title
-            order={3}
-            ta="center"
-            mb="md"
-            style={{ fontSize: isMobile ? "1.75rem" : "2rem" }}
-            className={classes.subHeading}
-            lts="-0.05em"
-          >
-            {category.title}
-          </Title>
-          <Text mb="lg" ta="center">
-            {category.description}
-          </Text>
-          <Flex mb="8rem" justify="center" align="stretch" wrap="wrap" gap="lg">
-            {category.notations.map((item, itemIndex) => (
-              <Box
-                key={itemIndex}
-                style={{
-                  width: isMobile
-                    ? "100%"
-                    : isTablet
-                    ? "calc(50% - 0.5rem)"
-                    : "calc(33.33% - 0.67rem)",
-                  maxWidth: "350px",
-                  justifyContent: "center",
-                }}
-              >
-                <NotationCard {...item} />
-              </Box>
-            ))}
-          </Flex>
-        </Box>
-      ))}
-    </Container>
+        <div>
+          {notationCategories.map(({ title, description, notations }) => (
+            <div key={title} className={classes.category}>
+              <h3 className={classes.categoryTitle}>{title}</h3>
+              <p className={classes.text}>{description}</p>
+              <div className={classes.keys}>
+                {notations.map((notation) => (
+                  <button
+                    key={notation.move}
+                    type="button"
+                    className={`${keys.key} ${classes.key}`}
+                    data-active={last?.move === notation.move || undefined}
+                    aria-label={`${notation.move}, ${notation.description}`}
+                    onClick={() => turn(notation)}
+                  >
+                    {notation.move}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className={classes.tip}>
+            On a computer you can also type the letters, and hold Shift for the
+            prime version.
+          </p>
+        </div>
+      </div>
+    </Section>
   );
-};
+}
 
 export default CubeNotations;

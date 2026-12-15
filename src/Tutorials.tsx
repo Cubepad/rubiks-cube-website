@@ -1,86 +1,80 @@
-import { useEffect, useRef } from "react";
-import {
-  Box,
-  Title,
-  Text,
-  Card,
-  Container,
-  Button,
-  Flex,
-} from "@mantine/core";
-import { useNavigate } from 'react-router-dom';
-import { TwistyPlayer } from "cubing/twisty";
-import { useMediaQuery } from "@mantine/hooks";
-import classes from "./CrossStep.module.css";
+import type { CSSProperties } from "react";
+import { Anchor } from "@mantine/core";
+import { Link } from "react-router";
+import CubeOnPad from "./CubeOnPad";
+import { TILE_COUNT } from "./LandingPad";
+import Section from "./Section";
+import { setupFor, stages } from "./stages";
+import { useCubePlayer } from "./useCubePlayer";
+import classes from "./Tutorials.module.css";
 
-const Tutorials = () => {
-  const playerRef = useRef<HTMLDivElement>(null);
-  const twistyPlayerRef = useRef<TwistyPlayer | null>(null);
-  const isMobile = useMediaQuery("(max-width: 768px)");
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (playerRef.current) {
-      playerRef.current.innerHTML = "";
-      const player = new TwistyPlayer({
-        puzzle: "3x3x3",
-        experimentalSetupAlg: "z2",
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        experimentalDragInput: "none",
-      });
-      twistyPlayerRef.current = player;
-      playerRef.current.appendChild(player);
-    }
-  }, []);
+// Shows the cube as it looks once the lesson is done, and plays how it got
+// there when someone points at it
+function StageLink({ stage }: { stage: number }) {
+  const { title, text, link, color, alg } = stages[stage];
+  const { containerRef, player, ready } = useCubePlayer({
+    alg,
+    setupAlg: setupFor(stage),
+    speed: 3,
+    dragInput: "none",
+    startAtEnd: true,
+  });
 
   return (
-    <Container size="lg">
-      <Title
-        order={2}
-        mb="xs"
-        mt="3rem"
-        style={{ fontSize: isMobile ? "2rem" : "2.75rem" }}
-        className={classes.title}
-        ta="center"
-        lts="-0.05em"
+    <li className={classes.stage}>
+      <Link
+        to={link}
+        className={classes.link}
+        onPointerEnter={(event) => {
+          // At the end already, so this plays it again from the start
+          if (event.pointerType === "mouse") player?.play();
+        }}
+        onPointerLeave={() => player?.jumpToEnd()}
       >
-        Tutorials
-      </Title>
-      <Flex
-        gap="xl"
-        direction="column"
-        align="center"
-        justify="center"
-        style={{ maxWidth: "600px", margin: "0 auto" }}
-      >
-        <Card shadow="sm" radius="lg" withBorder style={{ width: "100%", justifyContent: "center", alignItems: "center" }}>
-          <div
-            ref={playerRef}
-            style={{
-              width: "300px",
-              display: "flex",
-              justifyContent: "center",
-            }}
+        <div className={classes.cube}>
+          <CubeOnPad
+            containerRef={containerRef}
+            player={player}
+            ready={ready}
+            colors={Array(TILE_COUNT).fill(color)}
           />
-          <Box mt="md" ta="center">
-            <Text fw={700} size="xl" mb="md">
-              3x3
-            </Text>
-            <Button
-              radius="md"
-              variant="light"
-              onClick={() => navigate('/3x3/cross')}
-            >
-              Learn Now
-            </Button>
-          </Box>
-        </Card>
-      </Flex>
-    </Container>
+        </div>
+        <span
+          className={classes.sticker}
+          style={{ "--color": color } as CSSProperties}
+        >
+          {stage + 1}
+        </span>
+        <h2 className={classes.title}>{title}</h2>
+        <p className={classes.text}>{text}</p>
+      </Link>
+    </li>
   );
-};
+}
+
+function Tutorials() {
+  return (
+    <Section
+      main
+      title="Tutorials"
+      intro={
+        <>
+          Three lessons take a 3x3 from scrambled to solved. If you can't read
+          moves like R and U' yet, start with{" "}
+          <Anchor component={Link} to="/cube-basics" inherit fw={500}>
+            Cube Basics
+          </Anchor>
+          .
+        </>
+      }
+    >
+      <ol className={classes.stages}>
+        {stages.map(({ link }, index) => (
+          <StageLink key={link} stage={index} />
+        ))}
+      </ol>
+    </Section>
+  );
+}
 
 export default Tutorials;

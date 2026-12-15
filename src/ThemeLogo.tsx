@@ -1,6 +1,6 @@
-import { useMantineColorScheme } from '@mantine/core';
-import logoLight from './assets/text-logo-light.svg';
-import logoDark from './assets/text-logo-dark.svg';
+import { useComputedColorScheme } from "@mantine/core";
+import logoLight from "./assets/text-logo-light.svg";
+import logoDark from "./assets/text-logo-dark.svg";
 
 interface ThemeLogoProps {
   width?: string | number;
@@ -8,14 +8,9 @@ interface ThemeLogoProps {
 }
 
 export function ThemeLogo({ width = 110, height = 33 }: ThemeLogoProps) {
-  const { colorScheme } = useMantineColorScheme();
-  const logo = colorScheme === 'dark' ? logoDark : logoLight;
+  // Resolves "auto" to the light or dark scheme actually on screen
+  const colorScheme = useComputedColorScheme("light");
+  const logo = colorScheme === "dark" ? logoDark : logoLight;
 
-  return (
-    <img 
-      src={logo} 
-      alt="Cubepad Logo" 
-      style={{ width, height }}
-    />
-  );
+  return <img src={logo} alt="Cubepad Logo" style={{ width, height }} />;
 }

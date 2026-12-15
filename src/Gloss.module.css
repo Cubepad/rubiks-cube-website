@@ -1,0 +1,72 @@
+/* Glossy buttons: one smooth surface that is lighter at the top, a fine line of
+   light along its upper edge and a soft glow at the bottom. The border is a
+   shade of the button itself: darker on a light page, lighter on a dark one. Flat variants (subtle, transparent) are
+   left alone. */
+.gloss {
+  &:is(
+      [data-variant="filled"],
+      [data-variant="gradient"],
+      [data-variant="light"],
+      [data-variant="outline"],
+      [data-variant="default"]
+    ):not(:disabled, [data-disabled]) {
+    border: 0;
+    background: linear-gradient(var(--top), var(--bottom));
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 var(--light),
+      inset 0 -10px 12px -10px var(--glow),
+      0 0 0 1px var(--edge),
+      0 1px 2px var(--drop),
+      0 5px 10px -4px var(--drop);
+    transition:
+      filter 140ms ease-out,
+      box-shadow 140ms ease-out,
+      transform 140ms ease-out;
+
+    @media (hover: hover) {
+      &:hover {
+        filter: brightness(var(--hover));
+      }
+    }
+
+    &:active {
+      transform: scale(0.98);
+      box-shadow:
+        inset 0 2px 4px var(--press),
+        0 0 0 1px var(--edge);
+    }
+  }
+
+  /* The two sets of colors must not overlap: a light-dark() value would win */
+  &:is(
+      [data-variant="light"],
+      [data-variant="outline"],
+      [data-variant="default"]
+    ):not(:disabled, [data-disabled]) {
+    --top: light-dark(#ffffff, #303035);
+    --bottom: light-dark(#f3f3f5, #242428);
+    --ink: light-dark(#18181b, #f4f4f5);
+    --edge: light-dark(rgb(0 0 0 / 0.13), #3d3d43);
+    --light: light-dark(#ffffff, rgb(255 255 255 / 0.1));
+    --glow: light-dark(transparent, rgb(255 255 255 / 0.06));
+    --drop: light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.22));
+    --press: light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.45));
+    --hover: light-dark(0.975, 1.18);
+  }
+
+  &:is([data-variant="filled"], [data-variant="gradient"]):not(
+      :disabled,
+      [data-disabled]
+    ) {
+    --top: #4a7cf0;
+    --bottom: #2c5ad4;
+    --ink: #ffffff;
+    --edge: light-dark(#234bb5, #4474e4);
+    --light: rgb(255 255 255 / 0.38);
+    --glow: rgb(255 255 255 / 0.38);
+    --drop: light-dark(rgb(25 60 150 / 0.24), rgb(0 0 0 / 0.22));
+    --press: rgb(15 25 95 / 0.5);
+    --hover: 1.07;
+  }
+}

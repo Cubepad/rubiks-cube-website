@@ -1,0 +1,51 @@
+.pad {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.top,
+.edge {
+  transition: fill 260ms ease-out;
+}
+
+.top {
+  fill: light-dark(#ebebee, #2b2b31);
+  stroke: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.07));
+  stroke-width: 0.005;
+}
+
+.edge {
+  fill: light-dark(#d2d2d8, #1b1b1f);
+}
+
+.tile[data-lit] {
+  .top {
+    fill: var(--tile);
+  }
+
+  .edge {
+    fill: color-mix(in srgb, var(--tile) 78%, #000);
+  }
+}
+
+.shadow {
+  fill: light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.5));
+  filter: blur(0.03px);
+}
+
+/* The pad answers when the cube lands on it as the page opens */
+@media (prefers-reduced-motion: no-preference) {
+  .pad[data-landed] .tile:not([data-lit]) .top {
+    animation: land 700ms var(--delay) ease-out;
+  }
+}
+
+@keyframes land {
+  18% {
+    fill: #6498ff;
+  }
+}

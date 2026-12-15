@@ -1,0 +1,15 @@
+/* Square, so the pad can be drawn with the same camera as the cube */
+.box {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+
+  & twisty-player {
+    width: 100%;
+    height: 100%;
+  }
+}

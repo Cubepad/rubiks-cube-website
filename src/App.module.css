@@ -1,0 +1,19 @@
+/* The page sits on top of the footer, which stays put and is uncovered as the
+   page scrolls away */
+.page {
+  /* Keeps the header's margin inside the page */
+  display: flow-root;
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  padding-bottom: 5rem;
+  background-color: var(--mantine-color-body);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 var(--page-radius) var(--page-radius);
+  box-shadow: 0 6px 16px -10px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
+}
+
+/* Above the glow */
+.main {
+  position: relative;
+}
