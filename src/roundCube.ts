@@ -4,6 +4,11 @@ import type { TwistyPlayer } from "cubing/twisty";
 const STICKER_RADIUS = 0.12;
 const PLASTIC_RADIUS = 0.13;
 
+// A 2x2's pieces are this much bigger. Their stickers grow a little less, which
+// keeps a black edge around white ones on a light page.
+const BIG_PIECE = 1.5;
+const BIG_STICKER = 1.4;
+
 // The few parts of three.js used here. The cube already comes with it, so the
 // classes are taken from the shapes it made instead of loading them again.
 interface Attribute {
@@ -18,11 +23,21 @@ interface Geometry {
   setAttribute(name: string, attribute: Attribute): void;
   computeBoundingSphere(): void;
 }
+interface Vector {
+  multiplyScalar(scale: number): Vector;
+  addScalar(distance: number): Vector;
+}
 interface Mesh {
   geometry: Geometry;
+  position: Vector;
+  scale: Vector;
+}
+interface Piece {
+  children: Mesh[];
+  visible: boolean;
 }
 interface Cube3D {
-  pieces: Record<"EDGES" | "CORNERS", { children: Mesh[] }[]>;
+  pieces: Record<"EDGES" | "CORNERS" | "CENTERS", Piece[]>;
   kpuzzleFaceletInfo: Record<string, { facelet: Mesh }[][]>;
   experimentalSetFoundationOpacity(opacity: number): void;
 }
@@ -65,19 +80,22 @@ function makeSticker(original: Geometry) {
 // Rounds only the sides of a piece that face out of the cube, so there are no
 // gaps between pieces. Pieces are drawn with their outer sides up, front and
 // right; an edge piece has nothing on its right.
-function makePlastic(original: Geometry, outerSides: boolean[]) {
+function makePlastic(
+  original: Geometry,
+  outerSides: boolean[],
+  radius = PLASTIC_RADIUS
+) {
   const BoxOf = original.constructor as BoxClass;
   const steps = 5;
   const segments = steps * 2 + 1;
   const box = new BoxOf(1, 1, 1, segments, segments, segments);
   const { position } = box.attributes;
-  const inner = 0.5 - PLASTIC_RADIUS;
+  const inner = 0.5 - radius;
 
   // Moves the evenly spaced grid lines into the part that gets rounded
   const spread = (value: number) => {
     const line = Math.round((Math.abs(value) - 0.5 / segments) * segments);
-    const size =
-      inner + Math.tan(((line / steps) * Math.PI) / 4) * PLASTIC_RADIUS;
+    const size = inner + Math.tan(((line / steps) * Math.PI) / 4) * radius;
     return Math.sign(value) * size;
   };
 
@@ -92,7 +110,7 @@ function makePlastic(original: Geometry, outerSides: boolean[]) {
     );
     const offset = point.map((value, axis) => value - center[axis]);
     const length = Math.hypot(...offset);
-    const scale = length > 0 ? PLASTIC_RADIUS / length : 0;
+    const scale = length > 0 ? radius / length : 0;
     // A point inside a flat side is already where it should be
     const rounded = point.map((value, axis) =>
       length > 0 ? center[axis] + offset[axis] * scale : value
@@ -103,10 +121,25 @@ function makePlastic(original: Geometry, outerSides: boolean[]) {
   return box;
 }
 
-let shapes: { sticker: Geometry; edge: Geometry; corner: Geometry } | undefined;
+let shapes:
+  Record<"sticker" | "edge" | "corner" | "bigCorner", Geometry> | undefined;
+
+// Hides everything but the corners and makes them half the cube wide, so they meet
+// in the middle. They turn around the same point, so every move still works.
+function keepCorners(cube: Cube3D) {
+  for (const piece of [...cube.pieces.EDGES, ...cube.pieces.CENTERS]) {
+    piece.visible = false;
+  }
+  for (const { children } of cube.pieces.CORNERS) {
+    children.forEach((part, index) => {
+      part.scale.multiplyScalar(index === 0 ? BIG_PIECE : BIG_STICKER);
+      part.position.multiplyScalar(BIG_PIECE).addScalar((1 - BIG_PIECE) / 2);
+    });
+  }
+}
 
 // Gives the cube solid black plastic and slightly rounded squares and corners
-export async function roundCube(player: TwistyPlayer) {
+export async function roundCube(player: TwistyPlayer, size: 2 | 3) {
   const cube =
     (await player.experimentalCurrentThreeJSPuzzleObject()) as unknown as Cube3D;
   // It is see-through by default, which turns it grey on a light page
@@ -118,6 +151,12 @@ export async function roundCube(player: TwistyPlayer) {
     sticker: makeSticker(facelets[0].facelet.geometry),
     edge: makePlastic(plastic, [false, true, true]),
     corner: makePlastic(plastic, [true, true, true]),
+    // Ends up with the same rounding once it is made bigger
+    bigCorner: makePlastic(
+      plastic,
+      [true, true, true],
+      PLASTIC_RADIUS / BIG_PIECE
+    ),
   };
 
   for (const { facelet } of facelets) facelet.geometry = shapes.sticker;
@@ -125,6 +164,7 @@ export async function roundCube(player: TwistyPlayer) {
     piece.children[0].geometry = shapes.edge;
   }
   for (const piece of cube.pieces.CORNERS) {
-    piece.children[0].geometry = shapes.corner;
+    piece.children[0].geometry = size === 2 ? shapes.bigCorner : shapes.corner;
   }
+  if (size === 2) keepCorners(cube);
 }

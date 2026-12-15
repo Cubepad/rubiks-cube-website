@@ -11,6 +11,7 @@ const loaders: Record<string, Load> = {
   "/3x3/cross": () => import("./CrossLesson"),
   "/3x3/lbl": () => import("./FirstTwoLayersLesson"),
   "/3x3/last-layer": () => import("./LastLayerLesson"),
+  "/2x2": () => import("./TwoByTwoLesson"),
   "/practice": () => import("./Practice"),
   "/timer": () => import("./Timer"),
   "/why-learn": () => import("./WhyLearn"),

@@ -70,3 +70,30 @@
   text-wrap: pretty;
   color: light-dark(#55555d, #a6a6ad);
 }
+
+.single {
+  margin-top: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  overflow: hidden;
+  background-color: light-dark(#ffffff, #17171a);
+
+  /* The cube goes beside the text, in line with the first lesson above */
+  @media (min-width: 62.01em) {
+    & .link {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 4rem;
+      align-items: center;
+      padding-bottom: 1.5rem;
+    }
+
+    & .cube {
+      margin-bottom: 0;
+    }
+
+    & .text {
+      max-width: 34rem;
+    }
+  }
+}

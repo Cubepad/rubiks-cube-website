@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
+import MoreLinks from "./MoreLinks";
 import Section from "./Section";
 import { stages } from "./stages";
 import classes from "./LessonPage.module.css";
@@ -29,7 +30,7 @@ function LessonPage({ stage, title, intro, children }: LessonPageProps) {
             >
               <span
                 className={classes.sticker}
-                style={{ backgroundColor: color }}
+                style={{ "--color": color } as CSSProperties}
               >
                 {index + 1}
               </span>
@@ -41,30 +42,26 @@ function LessonPage({ stage, title, intro, children }: LessonPageProps) {
 
       {children}
 
-      <nav className={classes.more} aria-label="Next and previous">
-        {previous ? (
-          <Link to={previous.link} className={classes.moreLink}>
-            <span>Previous lesson</span>
-            <strong>{previous.title}</strong>
-          </Link>
-        ) : (
-          <Link to="/cube-basics" className={classes.moreLink}>
-            <span>Before this</span>
-            <strong>Cube basics</strong>
-          </Link>
-        )}
-        {next ? (
-          <Link to={next.link} className={classes.moreLink}>
-            <span>Next lesson</span>
-            <strong>{next.title}</strong>
-          </Link>
-        ) : (
-          <Link to="/practice" className={classes.moreLink}>
-            <span>Make it stick</span>
-            <strong>Practice the cases</strong>
-          </Link>
-        )}
-      </nav>
+      <MoreLinks
+        previous={
+          previous
+            ? { label: "Previous lesson", ...previous }
+            : {
+                label: "Before this",
+                title: "Cube basics",
+                link: "/cube-basics",
+              }
+        }
+        next={
+          next
+            ? { label: "Next lesson", ...next }
+            : {
+                label: "Make it stick",
+                title: "Practice the cases",
+                link: "/practice",
+              }
+        }
+      />
     </div>
   );
 }

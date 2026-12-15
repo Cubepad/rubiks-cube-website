@@ -35,3 +35,15 @@ export const scramble =
 // What the cube has been through before a stage starts
 export const setupFor = (stage: number) =>
   [scramble, ...stages.slice(0, stage).map(({ alg }) => alg)].join(" ");
+
+// The one lesson about a smaller cube
+export const twoByTwo = {
+  title: "The 2x2",
+  text: "A 2x2 is a 3x3 with only the corners. One lesson solves it, using moves you'll see again on the 3x3, so it's a good first cube too.",
+  link: "/2x2",
+  color: "#ff9838",
+  glow: { light: "#ffb36b", dark: "#f08a35" },
+  alg: "U L F2 U' F' R F U2 F2 L' F'",
+  setupAlg: "F L F2 U2 F' R' F U F2 L' U'",
+  size: 2,
+} as const;

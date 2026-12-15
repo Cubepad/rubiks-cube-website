@@ -10,9 +10,15 @@ export interface LessonCase {
   setupAlg: string;
   description: string;
   detailedExplanation: string[];
+  /** Which pieces keep their colors, to hide the ones that don't matter yet */
+  mask?: string;
 }
 
 interface LessonSectionProps {
+  id?: string;
+  /** The color of the pad, when it isn't the same for the whole page */
+  color?: string;
+  size?: 2 | 3;
   title: string;
   intro: ReactNode;
   cases: LessonCase[];
@@ -20,11 +26,14 @@ interface LessonSectionProps {
   inOrder?: boolean;
   speed?: number;
   /** Lets people hide the pieces that don't matter yet */
-  focus?: { label: string; stickering: string };
+  focus?: { label: string; stickering?: string; mask?: string };
   note?: string;
 }
 
 function LessonSection({
+  id,
+  color,
+  size,
   title,
   intro,
   cases,
@@ -35,15 +44,17 @@ function LessonSection({
 }: LessonSectionProps) {
   const [selected, setSelected] = useState(0);
   const [focused, setFocused] = useState(false);
-  const { alg, setupAlg } = cases[selected];
+  const { alg, setupAlg, mask } = cases[selected];
 
   return (
-    <Section title={title} intro={intro}>
+    <Section id={id} color={color} title={title} intro={intro}>
       <div className={section.split}>
         <div className={section.panel}>
           <LessonPlayer
+            size={size}
             alg={alg}
             setupAlg={setupAlg}
+            mask={focused && focus?.mask ? focus.mask : mask}
             speed={speed}
             stickering={focused ? focus?.stickering : undefined}
           />
