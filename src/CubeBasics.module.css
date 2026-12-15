@@ -1,0 +1,96 @@
+.cube {
+  width: min(78%, 23rem);
+  margin: 0 auto 3.5rem;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--line);
+  line-height: 1.35;
+  color: light-dark(#6b6b73, #9a9aa2);
+
+  & button {
+    flex: none;
+  }
+}
+
+.last {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+
+  & strong {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+  }
+}
+
+.text,
+.tip {
+  max-width: 34rem;
+  margin: 0;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: light-dark(#55555d, #a6a6ad);
+}
+
+.category {
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.categoryTitle {
+  margin: 0 0 0.375rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+}
+
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.125rem;
+}
+
+.key {
+  min-width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 0.8125rem;
+  font-size: 1.1875rem;
+}
+
+.tip {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+/* On a narrow screen the cube stays in view while you scroll to more keys */
+@media (max-width: 62em) {
+  .stickyPanel {
+    position: sticky;
+    top: calc(var(--header-height) - 0.5rem);
+    z-index: 2;
+    box-shadow: 0 10px 20px -16px rgb(0 0 0 / 0.35);
+
+    & .cube {
+      width: min(56%, 26svh);
+      margin-bottom: 1.75rem;
+    }
+
+    & .footer {
+      min-height: 3.75rem;
+      padding-block: 0.5rem;
+    }
+  }
+}

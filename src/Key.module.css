@@ -1,0 +1,53 @@
+/* A cube move drawn as a keyboard key */
+.key {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.625rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: light-dark(#18181b, #f4f4f5);
+  background: linear-gradient(
+    light-dark(#ffffff, #303035),
+    light-dark(#f5f5f7, #242428)
+  );
+  box-shadow:
+    inset 0 1px 0 light-dark(#ffffff, rgb(255 255 255 / 0.1)),
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.12), #3d3d43),
+    0 2px 0 light-dark(rgb(0 0 0 / 0.1), #3d3d43);
+  transition:
+    transform 110ms ease-out,
+    box-shadow 110ms ease-out,
+    color 110ms ease-out;
+}
+
+button.key {
+  cursor: pointer;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-color-blue-5);
+    outline-offset: 3px;
+  }
+}
+
+.key[data-done] {
+  color: light-dark(#a1a1aa, #75757d);
+}
+
+/* Held down */
+.key[data-active] {
+  transform: translateY(2px);
+  color: #ffffff;
+  background: linear-gradient(#3d6ce4, #3565de);
+  box-shadow:
+    inset 0 2px 4px rgb(15 25 95 / 0.45),
+    0 0 0 1px light-dark(#234bb5, #4474e4);
+}

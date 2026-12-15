@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { TwistyPlayer, type TwistyPlayerConfig } from "cubing/twisty";
+import { roundCube } from "./roundCube";
 
 export interface CubeOptions {
   alg?: string;
   setupAlg?: string;
   stickering?: string;
+  /** Which pieces keep their colors, in place of a named stickering */
+  mask?: string;
   speed?: number;
   hintFacelets?: TwistyPlayerConfig["hintFacelets"];
   dragInput?: TwistyPlayerConfig["experimentalDragInput"];
+  /** Shows the cube after its moves instead of before them */
+  startAtEnd?: boolean;
 }
 
 function updatePlayer(player: TwistyPlayer, config: TwistyPlayerConfig) {
@@ -20,11 +25,14 @@ export function useCubePlayer({
   alg = "",
   setupAlg = "",
   stickering = "full",
+  mask,
   speed = 0.8,
   hintFacelets = "none",
   dragInput = "auto",
+  startAtEnd = false,
 }: CubeOptions) {
   const [player, setPlayer] = useState<TwistyPlayer | null>(null);
+  const [loaded, setLoaded] = useState<TwistyPlayer | null>(null);
 
   const containerRef = useCallback(
     (container: HTMLDivElement | null) => {
@@ -39,8 +47,14 @@ export function useCubePlayer({
         background: "none",
         controlPanel: "none",
       });
+      if (startAtEnd) newPlayer.jumpToEnd();
       container.appendChild(newPlayer);
       setPlayer(newPlayer);
+      roundCube(newPlayer)
+        .catch(() => {
+          // Only the look changes, so the cube still works without it
+        })
+        .finally(() => setLoaded(newPlayer));
 
       return () => {
         newPlayer.pause();
@@ -48,19 +62,22 @@ export function useCubePlayer({
         setPlayer(null);
       };
     },
-    [alg, setupAlg, hintFacelets, dragInput]
+    [alg, setupAlg, hintFacelets, dragInput, startAtEnd]
   );
 
   useEffect(() => {
     if (player) {
       updatePlayer(player, {
         experimentalStickering: stickering,
+        experimentalStickeringMaskOrbits: mask ?? (null as never),
         tempoScale: speed,
       });
     }
-  }, [player, stickering, speed]);
+  }, [player, stickering, mask, speed]);
 
-  return { containerRef, player };
+  const ready = player !== null && player === loaded;
+
+  return { containerRef, player, ready };
 }
 
 // Follows the cube itself, so it also notices when an animation ends on its own.
@@ -84,7 +101,8 @@ export function usePlayback(player: TwistyPlayer | null) {
 // Index of the move being made, or of the last one made when the cube is still.
 // -1 before the first move.
 export function useCurrentMove(player: TwistyPlayer | null) {
-  const [currentMove, setCurrentMove] = useState(-1);
+  // Kept with its player, so a new cube never shows the last one's move
+  const [current, setCurrent] = useState({ player, move: -1 });
 
   useEffect(() => {
     if (!player) return;
@@ -98,7 +116,10 @@ export function useCurrentMove(player: TwistyPlayer | null) {
         Number(moves.indexToMoveStartTimestamp(i as never))
       );
       const listener = ({ timestamp }: { timestamp: number }) =>
-        setCurrentMove(starts.filter((start) => start < timestamp).length - 1);
+        setCurrent({
+          player,
+          move: starts.filter((start) => start < timestamp).length - 1,
+        });
       detailedTimelineInfo.addFreshListener(listener);
       stopListening = () => detailedTimelineInfo.removeFreshListener(listener);
     });
@@ -109,5 +130,5 @@ export function useCurrentMove(player: TwistyPlayer | null) {
     };
   }, [player]);
 
-  return currentMove;
+  return current.player === player ? current.move : -1;
 }

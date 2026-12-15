@@ -1,128 +1,92 @@
-import {
-  Box,
-  Title,
-  Text,
-  Card,
-  Group,
-  Container,
-  Flex,
-  Button,
-} from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
-import classes from "./CubeNotation.module.css";
+import { useState } from "react";
+import { Accordion, Button } from "@mantine/core";
+import CubeOnPad from "./CubeOnPad";
+import Section from "./Section";
 import { useCubePlayer, usePlayback } from "./useCubePlayer";
+import accordion from "./LessonSection.module.css";
+import section from "./Section.module.css";
+import classes from "./CubeBasics.module.css";
 
-interface CubePart {
-  name: string;
-  description: string;
-  stickering: string;
-}
-
-const cubeParts: CubePart[] = [
+const cubeParts = [
   {
-    name: "Center Pieces",
+    name: "Center pieces",
     description:
       "The 6 center pieces, one on each face, determine the color of the entire face when solved.",
-    stickering: "centers-only",
+    mask: "EDGES:IIIIIIIIIIII,CORNERS:IIIIIIII,CENTERS:------",
   },
   {
-    name: "Edge and Corner Pieces",
+    name: "Edge pieces",
     description:
-      "The 12 edge pieces connect the centers and have two colors each. The 8 corner pieces are at the intersections of three faces and have three colors each.",
-    stickering: "Void Cube",
+      "The 12 edge pieces connect the centers and have two colors each.",
+    mask: "EDGES:------------,CORNERS:IIIIIIII,CENTERS:IIIIII",
+  },
+  {
+    name: "Corner pieces",
+    description:
+      "The 8 corner pieces are at the intersections of three faces and have three colors each.",
+    mask: "EDGES:IIIIIIIIIIII,CORNERS:--------,CENTERS:IIIIII",
   },
 ];
 
-const CubePartCard = ({ name, description, stickering }: CubePart) => {
-  const { containerRef, player } = useCubePlayer({
+function CubeStructure() {
+  const [selected, setSelected] = useState(0);
+  const { containerRef, player, ready } = useCubePlayer({
     alg: "y y y y x x x x",
-    stickering,
+    mask: cubeParts[selected].mask,
     speed: 1.25,
   });
   const { playing } = usePlayback(player);
 
   return (
-    <Card shadow="sm" padding="lg" radius="lg" withBorder h="100%">
-      <Card.Section>
-        <div
-          ref={containerRef}
-          style={{
-            width: "100%",
-            height: "200px",
-            display: "flex",
-            justifyContent: "center",
+    <Section
+      main
+      title="Rubik's Cube Structure"
+      intro="A cube is built from three kinds of piece. Pick one to see where they are."
+    >
+      <div className={section.split}>
+        <div className={section.panel}>
+          <div className={classes.cube}>
+            <CubeOnPad
+              containerRef={containerRef}
+              player={player}
+              ready={ready}
+            />
+          </div>
+          <div className={classes.footer}>
+            <span>Drag the cube to look around it</span>
+            <Button
+              variant="default"
+              radius={10}
+              onClick={() => (playing ? player?.jumpToStart() : player?.play())}
+            >
+              {playing ? "Stop" : "Rotate"}
+            </Button>
+          </div>
+        </div>
+
+        <Accordion
+          order={2}
+          value={String(selected)}
+          onChange={(value) => value !== null && setSelected(Number(value))}
+          classNames={{
+            item: accordion.item,
+            control: accordion.control,
+            label: accordion.label,
+            content: accordion.content,
           }}
-        ></div>
-      </Card.Section>
-      <Group gap="md" mt="md" mb="xs">
-        <Text className={classes.notationMove} fw={500} size="xl">
-          {name}
-        </Text>
-      </Group>
-      <Text size="sm" mb="md">
-        {description}
-      </Text>
-      <Group gap="sm" mt="auto">
-        {playing ? (
-          <Button radius="md" variant="light" color="red" onClick={() => player?.jumpToStart()}>
-            Stop
-          </Button>
-        ) : (
-          <Button
-            radius="md"
-            variant="light"
-            color="blue"
-            onClick={() => player?.play()}
-          >
-            Rotate
-          </Button>
-        )}
-      </Group>
-    </Card>
+        >
+          {cubeParts.map(({ name, description }, index) => (
+            <Accordion.Item key={name} value={String(index)}>
+              <Accordion.Control>{name}</Accordion.Control>
+              <Accordion.Panel>
+                <p className={classes.text}>{description}</p>
+              </Accordion.Panel>
+            </Accordion.Item>
+          ))}
+        </Accordion>
+      </div>
+    </Section>
   );
-};
-
-const CubeStructure = () => {
-  const isMobile = useMediaQuery("(max-width: 768px)");
-
-  return (
-    <Container size="lg" className={classes.container}>
-      <Title
-        order={2}
-        mb="xs"
-        mt="3rem"
-        style={{ fontSize: isMobile ? "2rem" : "2.75rem" }}
-        className={classes.title}
-        ta="center"
-        lts="-0.05em"
-      >
-        Rubik's Cube Structure
-      </Title>
-      <Text className={classes.description} ta="center" mb="xl">
-        These are the different parts of a Rubik's Cube
-      </Text>
-      <Flex
-        direction={isMobile ? "column" : "row"}
-        gap="lg"
-        mb="6rem"
-        justify="center"
-        align="stretch"
-      >
-        {cubeParts.map((part, index) => (
-          <Box
-            key={index}
-            style={{
-              flex: 1,
-              minWidth: 0,
-              maxWidth: "500px",
-            }}
-          >
-            <CubePartCard {...part} />
-          </Box>
-        ))}
-      </Flex>
-    </Container>
-  );
-};
+}
 
 export default CubeStructure;

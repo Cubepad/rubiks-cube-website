@@ -1,0 +1,66 @@
+.section {
+  width: min(75rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding-top: 5.5rem;
+
+  &:first-child {
+    padding-top: 3rem;
+  }
+}
+
+.mainTitle,
+.title {
+  text-wrap: balance;
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+}
+
+.mainTitle {
+  max-width: 15em;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+.title {
+  font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+
+.intro {
+  max-width: 40rem;
+  margin-top: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: light-dark(#55555d, #a6a6ad);
+}
+
+/* Something to read on the left, with a cube that stays in view beside it */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+
+  @media (min-width: 62.01em) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background-color: light-dark(#ffffff, #17171a);
+
+  @media (min-width: 62.01em) {
+    position: sticky;
+    top: var(--header-height);
+    order: 2;
+  }
+}

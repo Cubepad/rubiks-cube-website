@@ -1,42 +1,30 @@
-import { Container, Title, Text, Button, Flex } from "@mantine/core";
-import { useNavigate } from "react-router";
-import { useMediaQuery } from "@mantine/hooks";
-import classes from "./CrossStep.module.css";
-import { IconArrowLeft } from "@tabler/icons-react";
+import { Button } from "@mantine/core";
+import { Link } from "react-router";
+import CubeOnPad from "./CubeOnPad";
+import Section from "./Section";
+import { scramble } from "./stages";
+import { useCubePlayer } from "./useCubePlayer";
+import classes from "./WhyLearn.module.css";
 
-const NotFoundPage = () => {
-  const isMobile = useMediaQuery("(max-width: 768px)");
-  const navigate = useNavigate();
+function NotFoundPage() {
+  const { containerRef, player, ready } = useCubePlayer({ setupAlg: scramble });
 
   return (
-    <Container size="lg">
-      <Title
-        order={2}
-        mb="xs"
-        mt="5rem"
-        style={{ fontSize: isMobile ? "2.75rem" : "4rem" }}
-        className={classes.title}
-        ta="center"
-        lts="-0.05em"
+    <div className={classes.hero}>
+      <Section
+        main
+        title="Page not found"
+        intro="There's nothing at this address. The link may be old, or have a typo in it."
       >
-        404 - Page Not Found
-      </Title>
-      <Text ta="center" mb="xl">
-        Oops! The page you are looking for does not exist.
-      </Text>
-      <Flex justify="center">
-      <Button
-          leftSection={<IconArrowLeft size={18} />}
-          radius="md"
-          variant="light"
-          size={isMobile ? "sm" : "md"}
-          onClick={() => navigate("/")}
-        >
-          Go Back Home
+        <Button component={Link} to="/" size="md" radius={11} mt="xl">
+          Go to the home page
         </Button>
-      </Flex>
-    </Container>
+      </Section>
+      <div className={classes.cube}>
+        <CubeOnPad containerRef={containerRef} player={player} ready={ready} />
+      </div>
+    </div>
   );
-};
+}
 
 export default NotFoundPage;

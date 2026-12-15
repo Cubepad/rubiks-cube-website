@@ -1,95 +1,79 @@
-import { Text, Container, Button, CopyButton, Anchor } from "@mantine/core";
-import { IconCopy, IconCheck } from "@tabler/icons-react";
+import { Anchor, Button, CopyButton, Text } from "@mantine/core";
+import { IconCheck, IconCopy } from "@tabler/icons-react";
+import { Link } from "react-router";
 import { ThemeLogo } from "./ThemeLogo";
 import classes from "./Footer.module.css";
-import { useNavigate } from "react-router";
 
-const data = [
+const groups = [
   {
-    title: "General",
+    title: "Lessons",
     links: [
-      { label: "Cube Basics", link: "/cube-basics" },
-      { label: "Why Learn", link: "/why-learn" },
+      { label: "White cross", link: "/3x3/cross" },
+      { label: "First two layers", link: "/3x3/lbl" },
+      { label: "Last layer", link: "/3x3/last-layer" },
     ],
   },
   {
-    title: "Tutorials",
+    title: "More",
     links: [
-      { label: "Cross", link: "/3x3/cross" },
-      { label: "LBL", link: "/3x3/lbl" },
-      { label: "Last Layer", link: "/3x3/last-layer" },
+      { label: "Cube basics", link: "/cube-basics" },
+      { label: "Solve timer", link: "/timer" },
+      { label: "Why learn", link: "/why-learn" },
     ],
-  },
-  {
-    title: "Tools",
-    links: [{ label: "Solve Timer", link: "/timer" }],
   },
 ];
 
 export function Footer() {
-  const navigate = useNavigate();
-
-  const groups = data.map((group) => {
-    const links = group.links.map((link, index) => (
-      <Text<"a">
-        key={index}
-        className={classes.link}
-        component="a"
-        onClick={(e) => {
-          e.preventDefault();
-          navigate(link.link);
-        }}
-        style={{ cursor: "pointer" }}
-      >
-        {link.label}
-      </Text>
-    ));
-
-    return (
-      <div className={classes.wrapper} key={group.title}>
-        <Text className={classes.title}>{group.title}</Text>
-        {links}
-      </div>
-    );
-  });
-
   return (
-    <div className={classes.footer}>
-      <Container size="lg" className={classes.inner}>
-        <div className={classes.logo}>
+    <footer className={classes.footer}>
+      <div className={classes.inner}>
+        <div className={classes.about}>
           <ThemeLogo />
-          <Text size="xs" c="dimmed" className={classes.description}>
-            Learn to solve the Rubik's Cube from beginner to advanced. Free
-            tutorials, tips, and algorithms for speedcubing.
+          <Text size="sm" c="dimmed" mt="sm">
+            Free lessons that take you from a scrambled cube to your first
+            solve.
           </Text>
         </div>
-        <div className={classes.groups}>{groups}</div>
-      </Container>
-      <Container size="lg" className={classes.afterFooter}>
+
+        <nav className={classes.groups} aria-label="Footer">
+          {groups.map((group) => (
+            <div key={group.title}>
+              <Text className={classes.title}>{group.title}</Text>
+              {group.links.map(({ link, label }) => (
+                <Link key={link} to={link} className={classes.link}>
+                  {label}
+                </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className={classes.bottom}>
         <Text c="dimmed" size="sm">
           © 2026{" "}
-          <Anchor href="https://davidolaniyan.com" target="_blank">
-            David Olaniyan.
-          </Anchor>{" "}
-          All rights reserved.
+          <Anchor href="https://davidolaniyan.com" target="_blank" inherit>
+            David Olaniyan
+          </Anchor>
+          . All rights reserved.
         </Text>
 
         <CopyButton value="davideniola108@gmail.com" timeout={2000}>
           {({ copied, copy }) => (
             <Button
+              variant="subtle"
+              size="compact-sm"
+              color={copied ? "teal" : "blue"}
               leftSection={
                 copied ? <IconCheck size={14} /> : <IconCopy size={14} />
               }
-              radius="md"
-              variant="light"
               onClick={copy}
-              color={copied ? "teal" : "blue"}
             >
-              {copied ? "Copied!" : "davideniola108@gmail.com"}
+              {copied ? "Copied" : "davideniola108@gmail.com"}
             </Button>
           )}
         </CopyButton>
-      </Container>
-    </div>
+      </div>
+    </footer>
   );
 }

@@ -1,19 +1,19 @@
-import { useRef, useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import {
-  Burger,
-  Container,
-  Flex,
-  Button,
   ActionIcon,
+  Burger,
+  Button,
   useComputedColorScheme,
   useMantineColorScheme,
-  Tooltip,
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
-import { IconSun, IconMoon } from "@tabler/icons-react";
-import classes from "./HeaderSimple.module.css";
-import { ThemeLogo } from "./ThemeLogo";
+import { IconMoonFilled, IconSunFilled } from "@tabler/icons-react";
+import { AnimatePresence, motion } from "motion/react";
 import { Link, useLocation } from "react-router";
+import Glow from "./Glow";
+import { stages } from "./stages";
+import { ThemeLogo } from "./ThemeLogo";
+import classes from "./HeaderSimple.module.css";
 
 const links = [
   { link: "/", label: "Home" },
@@ -22,182 +22,172 @@ const links = [
   { link: "/timer", label: "Timer" },
 ];
 
-export function HeaderSimple() {
-  const [opened, { toggle, close }] = useDisclosure(false);
-  const isMobile = useMediaQuery("(max-width: 768px)");
+function ThemeButton() {
   const { toggleColorScheme } = useMantineColorScheme();
-  const colorScheme = useComputedColorScheme("light");
-  const location = useLocation();
-  const indicatorRef = useRef<HTMLDivElement>(null);
-  const linksRef = useRef<(HTMLAnchorElement | null)[]>([]);
-
-  const isTutorialPage = (path: string): boolean => {
-    return path.startsWith("/3x3/") || path === "/tutorials";
-  };
-
-  const activeTab = isTutorialPage(location.pathname)
-    ? "/tutorials"
-    : location.pathname;
-
-  useEffect(() => {
-    const indicator = indicatorRef.current;
-    const activeLink =
-      linksRef.current[links.findIndex((link) => link.link === activeTab)];
-    if (!indicator || !activeLink) return;
-
-    const moveIndicator = () => {
-      indicator.style.width = `${activeLink.offsetWidth}px`;
-      indicator.style.height = `${activeLink.offsetHeight}px`;
-      indicator.style.left = `${activeLink.offsetLeft}px`;
-      indicator.style.top = `${activeLink.offsetTop}px`;
-    };
-    moveIndicator();
-
-    // Links change size once the web font loads, so measure again when they do
-    const observer = new ResizeObserver(moveIndicator);
-    linksRef.current.forEach((link) => link && observer.observe(link));
-    return () => observer.disconnect();
-  }, [activeTab, isMobile]);
-
-  const items = links.map((link, index) => (
-    <Link
-      key={link.label}
-      to={link.link}
-      ref={(el) => {
-        linksRef.current[index] = el;
-      }}
-      onClick={() => {
-        if (isMobile) close();
-      }}
-      className={classes.link}
-      style={{
-        fontWeight: isMobile ? 700 : 500,
-        fontSize: isMobile ? "2rem" : "1rem",
-        color:
-          (link.link === "/tutorials" && isTutorialPage(location.pathname)) ||
-          activeTab === link.link
-            ? "var(--mantine-color-blue-light-color)"
-            : "inherit",
-      }}
-    >
-      {link.label}
-    </Link>
-  ));
+  const dark = useComputedColorScheme("light") === "dark";
+  const Icon = dark ? IconSunFilled : IconMoonFilled;
 
   return (
-    <header
-      className={classes.header}
-      style={{
-        height: isMobile && opened ? "96.5%" : "4rem",
-      }}
+    <ActionIcon
+      variant="default"
+      size={36}
+      radius={10}
+      aria-label={dark ? "Use light mode" : "Use dark mode"}
+      onClick={toggleColorScheme}
     >
-      <Container
-        size={1280}
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          height: "4rem",
-        }}
-      >
-        {isMobile ? (
-          <>
-            <ActionIcon
-              variant="default"
-              onClick={() => toggleColorScheme()}
-              radius="md"
-              title="Toggle color scheme"
-              size="lg"
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={dark ? "sun" : "moon"}
+          className={classes.themeIcon}
+          initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
+          transition={{ type: "spring", duration: 0.35, bounce: 0.2 }}
+        >
+          <Icon size={17} />
+        </motion.span>
+      </AnimatePresence>
+    </ActionIcon>
+  );
+}
+
+// The highlight behind the current page's link. It is placed within the menu, so
+// scrolling the page has no effect on it.
+function ActiveMarker({ pathname }: { pathname: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const marker = ref.current;
+    const menu = marker?.parentElement;
+    if (!marker || !menu) return;
+
+    const place = () => {
+      const link = menu.querySelector<HTMLElement>("[aria-current]");
+      marker.style.opacity = link ? "1" : "0";
+      if (!link) return;
+      marker.style.width = `${link.offsetWidth}px`;
+      marker.style.transform = `translateX(${link.offsetLeft}px)`;
+    };
+    place();
+
+    // The links change size once the font has loaded
+    const observer = new ResizeObserver(place);
+    observer.observe(menu);
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  return <span ref={ref} className={classes.marker} />;
+}
+
+export function HeaderSimple() {
+  const [menuOpened, { toggle, close }] = useDisclosure(false);
+  const isMobile = useMediaQuery("(max-width: 48em)");
+  const opened = menuOpened && isMobile;
+  const { pathname } = useLocation();
+  const colorScheme = useComputedColorScheme("light");
+  const stage = stages.find(({ link }) => link === pathname);
+
+  const isActive = (link: string) =>
+    pathname === link ||
+    (link === "/tutorials" && pathname.startsWith("/3x3/"));
+
+  useEffect(() => {
+    if (!opened) return;
+    const root = document.documentElement;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    // The page stays still behind the open menu
+    root.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      root.style.overflow = "";
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [opened, close]);
+
+  return (
+    <>
+      {/* The home page has its own glow, which follows the solve */}
+      {pathname !== "/" && <Glow soft color={stage?.glow[colorScheme]} />}
+
+      <header className={classes.header}>
+        <div className={classes.bar} data-opened={opened || undefined}>
+          <div className={classes.row}>
+            <Link
+              to="/"
+              className={classes.logo}
+              aria-label="Cubepad home"
+              onClick={close}
             >
-              {colorScheme === "dark" ? (
-                <IconSun size={18} />
-              ) : (
-                <IconMoon size={18} />
-              )}
-            </ActionIcon>
-
-            <Link to="/" style={{ display: "inline-flex" }}>
               <ThemeLogo />
             </Link>
 
-            <Burger
-              opened={opened}
-              onClick={toggle}
-              size="sm"
-              aria-label="Toggle navigation"
-            />
-          </>
-        ) : (
-          <>
-            <Link to="/" style={{ display: "inline-flex" }}>
-              <ThemeLogo />
-            </Link>
-            <Flex gap="sm" style={{ position: "relative" }}>
-              {items}
-              <div ref={indicatorRef} className={classes.floatingIndicator} />
-            </Flex>
-            <Flex align="center" gap="sm">
-              <Tooltip radius="md" zIndex={1001} label="Color Scheme">
-                <ActionIcon
-                  variant="default"
-                  onClick={() => toggleColorScheme()}
-                  radius="md"
-                  size="lg"
+            <nav className={classes.links} aria-label="Main">
+              <ActiveMarker pathname={pathname} />
+              {links.map(({ link, label }) => (
+                <Link
+                  key={link}
+                  to={link}
+                  className={classes.link}
+                  aria-current={isActive(link) ? "page" : undefined}
                 >
-                  {colorScheme === "dark" ? (
-                    <IconSun size={22} />
-                  ) : (
-                    <IconMoon size={22} />
-                  )}
-                </ActionIcon>
-              </Tooltip>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className={classes.actions}>
+              <ThemeButton />
               <Button
                 component={Link}
                 to="/cube-basics"
-                size="sm"
-                radius="lg"
-                color="blue"
-                variant="gradient"
-                gradient={{ from: "blue", to: "indigo", deg: 90 }}
+                radius={10}
+                visibleFrom="sm"
               >
                 Start Learning
               </Button>
-            </Flex>
-          </>
-        )}
-      </Container>
+              <Burger
+                hiddenFrom="sm"
+                opened={opened}
+                onClick={toggle}
+                size="sm"
+                aria-label={opened ? "Close menu" : "Open menu"}
+                aria-expanded={opened}
+              />
+            </div>
+          </div>
 
-      {isMobile && opened && (
-        <Flex
-          direction="column"
-          align="center"
-          gap="xl"
-          style={{
-            paddingTop: "1.5rem",
-            letterSpacing: "-0.05em",
-          }}
-        >
-          {items}
-          <Button
-            component={Link}
-            to="/cube-basics"
-            onClick={() => close()}
-            size="xl"
-            radius="lg"
-            color="blue"
-            variant="gradient"
-            gradient={{ from: "indigo", to: "blue", deg: 90 }}
-            style={{
-              marginBottom: "1rem",
-              fontWeight: "700",
-              letterSpacing: "0",
-            }}
-          >
-            Start Learning
-          </Button>
-        </Flex>
-      )}
-    </header>
+          {/* On a phone the bar itself grows to show these */}
+          <nav className={classes.menu} aria-label="Menu" inert={!opened}>
+            {links.map(({ link, label }) => (
+              <Link
+                key={link}
+                to={link}
+                onClick={close}
+                className={classes.menuLink}
+                aria-current={isActive(link) ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+            {/* Wrapped, as buttons have transitions of their own */}
+            <div>
+              <Button
+                component={Link}
+                to="/cube-basics"
+                onClick={close}
+                size="lg"
+                radius={12}
+                mt="md"
+              >
+                Start Learning
+              </Button>
+            </div>
+          </nav>
+        </div>
+      </header>
+    </>
   );
 }
 

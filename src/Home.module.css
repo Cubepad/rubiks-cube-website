@@ -1,0 +1,197 @@
+.solve {
+  --view-height: calc(100svh - var(--header-height));
+  position: relative;
+  margin-top: calc(var(--header-height) * -1);
+  padding-top: var(--header-height);
+}
+
+/* Keeps the glow at the top of the screen for the whole solve */
+.glowTrack {
+  position: sticky;
+  top: 0;
+  height: 0;
+  translate: 0 calc(var(--header-height) * -1);
+}
+
+.frame {
+  position: relative;
+  width: min(75rem, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.heroTitle {
+  max-width: 9em;
+  font-size: clamp(2.6rem, 5vw, 4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+}
+
+.accent {
+  white-space: nowrap;
+  color: light-dark(#2c5cd4, #86aeff);
+}
+
+.lead,
+.stageText {
+  max-width: 30rem;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: light-dark(#55555d, #a6a6ad);
+}
+
+.lead {
+  margin-top: 1.5rem;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.sticker {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 0.6875rem;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  color: #111113;
+}
+
+.stageTitle {
+  font-size: clamp(2.125rem, 3.8vw, 3.125rem);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+}
+
+.cubeSticky {
+  position: sticky;
+  top: var(--header-height);
+  display: grid;
+  place-items: center;
+}
+
+@media (min-width: 62.01em) {
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    padding-inline: 2.5rem;
+    border-inline: 1px solid var(--line);
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--view-height);
+    padding-bottom: 5rem;
+  }
+
+  .cubeTrack {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  .stages {
+    grid-column: 1;
+  }
+
+  .stage {
+    min-height: 100svh;
+  }
+
+  .cubeSticky {
+    height: var(--view-height);
+    padding-bottom: 3rem;
+  }
+
+  .cubeBox {
+    width: min(88%, 60svh, 28rem);
+  }
+}
+
+/* From back to front: lesson text, cover, glow, then the cube and the hero. The
+   text scrolls away behind the cover without the glow being cut off. */
+@media (max-width: 62em) {
+  .solve {
+    --cube-height: 46svh;
+  }
+
+  .hero {
+    position: relative;
+    z-index: 3;
+    padding-top: 2.5rem;
+  }
+
+  .heroActions > * {
+    flex: 1 1 auto;
+    padding-inline: 1rem;
+  }
+
+  .glowTrack {
+    z-index: 2;
+  }
+
+  /* Lets the cube stick for the whole scroll instead of only its own row */
+  .cubeTrack {
+    display: contents;
+  }
+
+  .cover {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 1;
+    height: 0;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(var(--header-height) * -1) -1rem auto;
+      height: calc(var(--header-height) + var(--cube-height));
+      background: linear-gradient(
+        var(--mantine-color-body) calc(100% - 2rem),
+        transparent
+      );
+    }
+  }
+
+  .cubeSticky {
+    z-index: 3;
+    height: var(--cube-height);
+    padding-bottom: 1.5rem;
+    /* Dragging the cube would get in the way of scrolling the page */
+    pointer-events: none;
+  }
+
+  .cubeBox {
+    height: 84%;
+    aspect-ratio: 1;
+  }
+
+  .stage {
+    min-height: 70svh;
+  }
+}
