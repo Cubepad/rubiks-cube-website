@@ -10,6 +10,7 @@ import {
   Flex,
 } from "@mantine/core";
 import { TwistyPlayer } from "cubing/twisty";
+import { resetPlayer } from "./resetPlayer";
 import { useMediaQuery } from "@mantine/hooks";
 import classes from "./CrossStep.module.css";
 
@@ -116,10 +117,10 @@ const RLAlg = () => {
 
   const handleReset = (index: number) => {
     if (index === 0 && rightyTwistyPlayerRef.current) {
-      rightyTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(rightyTwistyPlayerRef.current);
       setIsPlayingRighty(false);
     } else if (index === 1 && leftyTwistyPlayerRef.current) {
-      leftyTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(leftyTwistyPlayerRef.current);
       setIsPlayingLefty(false);
     }
   };

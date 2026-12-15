@@ -10,7 +10,7 @@ import {
 import { useMediaQuery } from "@mantine/hooks";
 import { useEffect, useRef } from "react";
 import { TwistyPlayer } from "cubing/twisty";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import classes from "./Hero.module.css";
 
 export function Hero() {

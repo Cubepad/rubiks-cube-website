@@ -11,6 +11,7 @@ import {
   Group,
 } from "@mantine/core";
 import { TwistyPlayer } from "cubing/twisty";
+import { resetPlayer } from "./resetPlayer";
 import { useMediaQuery } from "@mantine/hooks";
 import classes from "./CrossStep.module.css";
 
@@ -79,7 +80,7 @@ const FinalStep = () => {
 
   const handleResetFinal = () => {
     if (finalTwistyPlayerRef.current) {
-      finalTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(finalTwistyPlayerRef.current);
       setIsPlayingFinal(false);
     }
   };

@@ -12,6 +12,7 @@ import {
 import { useMediaQuery } from "@mantine/hooks";
 import classes from "./CubeNotation.module.css";
 import { TwistyPlayer } from "cubing/twisty";
+import { resetPlayer } from "./resetPlayer";
 
 interface NotationItem {
   move: string;
@@ -118,7 +119,7 @@ const NotationCard = ({ move, description }: NotationItem) => {
 
   const handleReset = () => {
     if (twistyPlayerRef.current) {
-      twistyPlayerRef.current.timestamp = 0;
+      resetPlayer(twistyPlayerRef.current);
     }
   };
 

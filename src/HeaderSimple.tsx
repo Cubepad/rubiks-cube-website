@@ -1,10 +1,11 @@
-import { useState, useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import {
   Burger,
   Container,
   Flex,
   Button,
   ActionIcon,
+  useComputedColorScheme,
   useMantineColorScheme,
   Tooltip,
 } from "@mantine/core";
@@ -12,7 +13,7 @@ import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { IconSun, IconMoon } from "@tabler/icons-react";
 import classes from "./HeaderSimple.module.css";
 import { ThemeLogo } from "./ThemeLogo";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 
 const links = [
   { link: "/", label: "Home" },
@@ -24,9 +25,9 @@ const links = [
 export function HeaderSimple() {
   const [opened, { toggle, close }] = useDisclosure(false);
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+  const { toggleColorScheme } = useMantineColorScheme();
+  const colorScheme = useComputedColorScheme("light");
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState(location.pathname);
   const indicatorRef = useRef<HTMLDivElement>(null);
   const linksRef = useRef<(HTMLAnchorElement | null)[]>([]);
 
@@ -34,38 +35,39 @@ export function HeaderSimple() {
     return path.startsWith("/3x3/") || path === "/tutorials";
   };
 
-  useEffect(() => {
-    const currentPath = location.pathname;
-    if (isTutorialPage(currentPath)) {
-      setActiveTab("/tutorials");
-    } else {
-      setActiveTab(currentPath);
-    }
-  }, [location]);
+  const activeTab = isTutorialPage(location.pathname)
+    ? "/tutorials"
+    : location.pathname;
 
   useEffect(() => {
-    const activeIndex = links.findIndex((link) => link.link === activeTab);
-    if (
-      activeIndex !== -1 &&
-      indicatorRef.current &&
-      linksRef.current[activeIndex]
-    ) {
-      const activeLink = linksRef.current[activeIndex];
-      indicatorRef.current.style.width = `${activeLink?.offsetWidth}px`;
-      indicatorRef.current.style.height = `${activeLink?.offsetHeight}px`;
-      indicatorRef.current.style.left = `${activeLink?.offsetLeft}px`;
-      indicatorRef.current.style.top = `${activeLink?.offsetTop}px`;
-    }
-  }, [activeTab]);
+    const indicator = indicatorRef.current;
+    const activeLink =
+      linksRef.current[links.findIndex((link) => link.link === activeTab)];
+    if (!indicator || !activeLink) return;
+
+    const moveIndicator = () => {
+      indicator.style.width = `${activeLink.offsetWidth}px`;
+      indicator.style.height = `${activeLink.offsetHeight}px`;
+      indicator.style.left = `${activeLink.offsetLeft}px`;
+      indicator.style.top = `${activeLink.offsetTop}px`;
+    };
+    moveIndicator();
+
+    // Links change size once the web font loads, so measure again when they do
+    const observer = new ResizeObserver(moveIndicator);
+    linksRef.current.forEach((link) => link && observer.observe(link));
+    return () => observer.disconnect();
+  }, [activeTab, isMobile]);
 
   const items = links.map((link, index) => (
     <Link
       key={link.label}
       to={link.link}
-      ref={(el) => (linksRef.current[index] = el)}
+      ref={(el) => {
+        linksRef.current[index] = el;
+      }}
       onClick={() => {
         if (isMobile) close();
-        setActiveTab(link.link);
       }}
       className={classes.link}
       style={{

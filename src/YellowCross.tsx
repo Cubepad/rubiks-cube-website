@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import {Box, Button, Card, Container, Flex, Group, List, Text, Title,} from "@mantine/core";
 import {TwistyPlayer} from "cubing/twisty";
+import { resetPlayer } from "./resetPlayer";
 import {useMediaQuery} from "@mantine/hooks";
 import classes from "./CrossStep.module.css";
 
@@ -141,13 +142,13 @@ const YellowCross = () => {
 
   const handleResetCross = (index: number) => {
     if (index === 0 && lineTwistyPlayerRef.current) {
-      lineTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(lineTwistyPlayerRef.current);
       setIsPlayingLine(false);
     } else if (index === 1 && lShapeTwistyPlayerRef.current) {
-      lShapeTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(lShapeTwistyPlayerRef.current);
       setIsPlayingLShape(false);
     } else if (index === 2 && dotTwistyPlayerRef.current) {
-      dotTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(dotTwistyPlayerRef.current);
       setIsPlayingDot(false);
     }
   };

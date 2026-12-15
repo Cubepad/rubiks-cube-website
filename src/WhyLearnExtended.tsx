@@ -8,7 +8,7 @@ import {
   IconTarget,
   IconProps
 } from "@tabler/icons-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { TwistyPlayer } from "cubing/twisty";
 import classes from "./WhyLearn.module.css";
 
@@ -181,7 +181,7 @@ const WhyLearnExtended: React.FC = () => {
         ))}
       </Grid>
 
-      <Grid gutter={{ base: "md", md: "xl" }}>
+      <Grid gap={{ base: "md", md: "xl" }}>
         <Grid.Col span={{ base: 12, md: 9 }}>
           <AnimatePresence mode="wait">
             <motion.div

@@ -1,4 +1,4 @@
-import { useMantineColorScheme } from '@mantine/core';
+import { useComputedColorScheme } from '@mantine/core';
 import logoLight from './assets/text-logo-light.svg';
 import logoDark from './assets/text-logo-dark.svg';
 
@@ -8,7 +8,8 @@ interface ThemeLogoProps {
 }
 
 export function ThemeLogo({ width = 110, height = 33 }: ThemeLogoProps) {
-  const { colorScheme } = useMantineColorScheme();
+  // Resolves "auto" to the light or dark scheme actually on screen
+  const colorScheme = useComputedColorScheme("light");
   const logo = colorScheme === 'dark' ? logoDark : logoLight;
 
   return (

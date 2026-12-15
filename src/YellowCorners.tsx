@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import {Box, Button, Card, Container, Flex, Group, List, Text, Title,} from "@mantine/core";
 import {TwistyPlayer} from "cubing/twisty";
+import { resetPlayer } from "./resetPlayer";
 import {useMediaQuery} from "@mantine/hooks";
 import classes from "./CrossStep.module.css";
 
@@ -149,13 +150,13 @@ const YellowCorners = () => {
 
   const handleResetCorner = (index: number) => {
     if (index === 0 && niklasTwistyPlayerRef.current) {
-      niklasTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(niklasTwistyPlayerRef.current);
       setIsPlayingNiklas(false);
     } else if (index === 1 && case1TwistyPlayerRef.current) {
-      case1TwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(case1TwistyPlayerRef.current);
       setIsPlayingCase1(false);
     } else if (index === 2 && case2TwistyPlayerRef.current) {
-      case2TwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(case2TwistyPlayerRef.current);
       setIsPlayingCase2(false);
     }
   };

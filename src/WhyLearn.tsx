@@ -19,7 +19,7 @@ import {
 } from "@tabler/icons-react";
 import classes from "./WhyLearn.module.css"; // Import CSS module
 import { useMediaQuery } from "@mantine/hooks";
-import { Link } from "react-router-dom"
+import { Link } from "react-router"
 
 export function WhyLearn() {
   const isMobile = useMediaQuery("(max-width: 768px)");

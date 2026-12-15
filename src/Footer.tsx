@@ -2,7 +2,7 @@ import { Text, Container, Button, CopyButton, Anchor } from "@mantine/core";
 import { IconCopy, IconCheck } from "@tabler/icons-react";
 import { ThemeLogo } from "./ThemeLogo";
 import classes from "./Footer.module.css";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 const data = [
   {

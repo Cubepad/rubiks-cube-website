@@ -23,37 +23,11 @@ import {
   IconTrash,
   IconHelp,
 } from "@tabler/icons-react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { LineChart } from "@mantine/charts";
+import { randomScrambleForEvent } from "cubing/scramble";
 import { useMediaQuery } from "@mantine/hooks";
 import classes from "./Timer.module.css";
-
-const generateScramble = () => {
-  const moves = ["R", "L", "U", "D", "F", "B"];
-  const modifiers = ["", "'", "2"];
-  const scramble = [];
-
-  let lastMove = null;
-
-  for (let i = 0; i < 20; i++) {
-    let move, modifier;
-
-    // Keep generating a move until it's valid (not the same as the last move and not the reverse of the last move)
-    do {
-      move = moves[Math.floor(Math.random() * moves.length)];
-      modifier = modifiers[Math.floor(Math.random() * modifiers.length)];
-    } while (
-      move === lastMove || // Same move as the last one
-      (modifier === "'" && lastMove === move) || // Reverse move (like R followed by R')
-      (modifier === "2" && lastMove === move) // Double turn of the same move (like R2 followed by R2)
-    );
-
-    scramble.push(move + modifier);
-    lastMove = move; // Update last move to the current one
-  }
-
-  return scramble.join(" ");
-};
 
 const calculateAverage = (times: number[], n: number) => {
   if (times.length < n) return null;
@@ -70,7 +44,8 @@ interface SolveTime {
 export default function Timer() {
   const [time, setTime] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-  const [scramble, setScramble] = useState(generateScramble());
+  const [scramble, setScramble] = useState("Generating scramble...");
+  const scrambleRequestRef = useRef(0);
   const [times, setTimes] = useState<SolveTime[]>(() => {
     const savedTimes = localStorage.getItem("cubeTimes");
     return savedTimes ? JSON.parse(savedTimes) : [];
@@ -81,9 +56,28 @@ export default function Timer() {
   const [isHolding, setIsHolding] = useState(false);
   const holdTimerRef = useRef<number | null>(null);
   const startTimeRef = useRef<number>(0);
-  const animationFrameRef = useRef<number>();
+  const animationFrameRef = useRef<number | undefined>(undefined);
 
   const isMobile = useMediaQuery("(max-width: 768px)");
+
+  const newScramble = useCallback(async () => {
+    // Scrambles are generated in the background, so ignore any but the latest
+    const request = ++scrambleRequestRef.current;
+    let next: string;
+    try {
+      next = (await randomScrambleForEvent("333")).toString();
+    } catch (error) {
+      console.error(error);
+      next = "Couldn't generate a scramble. Try refreshing it.";
+    }
+    if (request === scrambleRequestRef.current) {
+      setScramble(next);
+    }
+  }, []);
+
+  useEffect(() => {
+    newScramble();
+  }, [newScramble]);
 
   useEffect(() => {
     localStorage.setItem("cubeTimes", JSON.stringify(times));
@@ -113,7 +107,7 @@ export default function Timer() {
   const startStop = useCallback(() => {
     if (!isRunning) {
       setTime(0);
-      setScramble(generateScramble());
+      newScramble();
       setIsRunning(true);
     } else {
       if (animationFrameRef.current) {
@@ -125,7 +119,7 @@ export default function Timer() {
       ]);
       setIsRunning(false);
     }
-  }, [isRunning, time]);
+  }, [isRunning, time, newScramble]);
 
   // Rest of your code remains the same...
 
@@ -134,8 +128,8 @@ export default function Timer() {
       setIsRunning(false);
     }
     setTime(0);
-    setScramble(generateScramble());
-  }, [isRunning]);
+    newScramble();
+  }, [isRunning, newScramble]);
 
   const hasHeldLongEnough = useRef(false);
   const touchStartTimeRef = useRef<number>(0);
@@ -279,9 +273,15 @@ export default function Timer() {
 
   const formatTime = (time: number | null) => {
     if (time === null) return "None";
-    const seconds = Math.floor(time / 1000);
-    const milliseconds = Math.floor((time % 1000) / 10);
-    return `${seconds}.${milliseconds.toString().padStart(2, "0")}`;
+    if (!Number.isFinite(time)) return "DNF";
+    const minutes = Math.floor(time / 60000);
+    const seconds = Math.floor((time % 60000) / 1000);
+    const hundredths = Math.floor((time % 1000) / 10)
+      .toString()
+      .padStart(2, "0");
+    return minutes > 0
+      ? `${minutes}:${seconds.toString().padStart(2, "0")}.${hundredths}`
+      : `${seconds}.${hundredths}`;
   };
 
   const deleteTime = (index: number) => {
@@ -307,10 +307,6 @@ export default function Timer() {
           : t
       )
     );
-  };
-
-  const refreshScramble = () => {
-    setScramble(generateScramble());
   };
 
   const pb =
@@ -378,7 +374,7 @@ export default function Timer() {
         </Flex>
         <Group>
           <Tooltip radius="md" label="Refresh Scramble">
-            <ActionIcon variant="transparent" size="sm" onClick={refreshScramble}>
+            <ActionIcon variant="transparent" size="sm" onClick={newScramble}>
               <IconRefresh />
             </ActionIcon>
           </Tooltip>

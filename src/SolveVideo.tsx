@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Title, Text, Container, Group, Pagination, Box } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import classes from "./CrossStep.module.css";

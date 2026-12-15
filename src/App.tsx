@@ -1,10 +1,7 @@
 import "@mantine/core/styles.css";
 import "@mantine/charts/styles.css";
-import "@mantine/carousel/styles.css";
-import "@mantine/nprogress/styles.css";
-import "@mantinex/mantine-logo/styles.css";
 
-import { BrowserRouter as Router, Route, Routes, Outlet } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, Outlet } from "react-router";
 import { HeaderSimple } from "./HeaderSimple";
 import { Hero } from "./Hero";
 import {
@@ -36,6 +33,7 @@ import FinalStep from "./FinalStep.tsx";
 import SolveVideo from "./SolveVideo.tsx";
 
 import ScrollToTop from "./ScrollToTop";
+import PageTitle from "./PageTitle";
 import NotFoundPage from "./404Page.tsx";  // Import the 404 page component
 
 import "@fontsource/inter/400.css";
@@ -56,6 +54,7 @@ export default function App() {
     <MantineProvider theme={theme} defaultColorScheme="auto">
       <Router>
         <ScrollToTop />
+        <PageTitle />
         <AppShell padding="md">
           <Container style={{ paddingBottom: "3.75rem" }}>
             <HeaderSimple />

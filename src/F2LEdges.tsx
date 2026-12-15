@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState} from "react";
 import {Box, Button, Card, Container, Flex, Group, List, Pagination, Text, Title,} from "@mantine/core";
-import {useNavigate} from "react-router-dom";
+import {useNavigate} from "react-router";
 import {TwistyPlayer} from "cubing/twisty";
+import { resetPlayer } from "./resetPlayer";
 import {useMediaQuery} from "@mantine/hooks";
 import classes from "./CrossStep.module.css";
 
@@ -150,13 +151,13 @@ const F2LEdges = () => {
 
   const handleResetEdge = (index: number) => {
     if (index === 0 && rightEdgeTwistyPlayerRef.current) {
-      rightEdgeTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(rightEdgeTwistyPlayerRef.current);
       setIsPlayingRightEdge(false);
     } else if (index === 1 && leftEdgeTwistyPlayerRef.current) {
-      leftEdgeTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(leftEdgeTwistyPlayerRef.current);
       setIsPlayingLeftEdge(false);
     } else if (index === 2 && noYellowEdgeTwistyPlayerRef.current) {
-      noYellowEdgeTwistyPlayerRef.current.timestamp = 0;
+      resetPlayer(noYellowEdgeTwistyPlayerRef.current);
       setIsPlayingNoYellowEdge(false);
     }
   };

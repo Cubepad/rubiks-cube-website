@@ -8,7 +8,7 @@ import {
   Button,
   Flex,
 } from "@mantine/core";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { TwistyPlayer } from "cubing/twisty";
 import { useMediaQuery } from "@mantine/hooks";
 import classes from "./CrossStep.module.css";

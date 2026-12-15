@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from "react";
 import {useMediaQuery} from "@mantine/hooks";
 import {Box, Button, Card, Container, Flex, List, Text, Title,} from "@mantine/core";
 import {TwistyPlayer} from "cubing/twisty";
+import { resetPlayer } from "./resetPlayer";
 import classes from "./CrossStep.module.css";
 
 const scramble =
@@ -92,7 +93,7 @@ const RLExplanation = () => {
 
   const handleReset = (index: number) => {
     if (twistyPlayerRefs[index].current) {
-      twistyPlayerRefs[index].current.timestamp = 0;
+      resetPlayer(twistyPlayerRefs[index].current);
       setIsPlaying((prev) => {
         const newPlaying = [...prev];
         newPlaying[index] = false;
