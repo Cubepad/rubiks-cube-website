@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import {
   Box,
   Title,
@@ -9,32 +8,13 @@ import {
   Flex,
 } from "@mantine/core";
 import { useNavigate } from 'react-router';
-import { TwistyPlayer } from "cubing/twisty";
 import { useMediaQuery } from "@mantine/hooks";
+import Cube from "./Cube";
 import classes from "./CrossStep.module.css";
 
 const Tutorials = () => {
-  const playerRef = useRef<HTMLDivElement>(null);
-  const twistyPlayerRef = useRef<TwistyPlayer | null>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (playerRef.current) {
-      playerRef.current.innerHTML = "";
-      const player = new TwistyPlayer({
-        puzzle: "3x3x3",
-        experimentalSetupAlg: "z2",
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        experimentalDragInput: "none",
-      });
-      twistyPlayerRef.current = player;
-      playerRef.current.appendChild(player);
-    }
-  }, []);
 
   return (
     <Container size="lg">
@@ -57,8 +37,9 @@ const Tutorials = () => {
         style={{ maxWidth: "600px", margin: "0 auto" }}
       >
         <Card shadow="sm" radius="lg" withBorder style={{ width: "100%", justifyContent: "center", alignItems: "center" }}>
-          <div
-            ref={playerRef}
+          <Cube
+            setupAlg="z2"
+            dragInput="none"
             style={{
               width: "300px",
               display: "flex",

@@ -8,28 +8,12 @@ import {
   Flex,
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { useEffect, useRef } from "react";
-import { TwistyPlayer } from "cubing/twisty";
 import { Link } from "react-router";
+import Cube from "./Cube";
 import classes from "./Hero.module.css";
 
 export function Hero() {
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const cubeRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (cubeRef.current) {
-      cubeRef.current.innerHTML = "";
-      const player = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: "none",
-        background: "none",
-        controlPanel: "none",
-        backView: "none",
-      });
-      cubeRef.current.appendChild(player);
-    }
-  }, []);
 
   return (
     <Container
@@ -112,7 +96,7 @@ export function Hero() {
           alignItems: "center",
         }}
       >
-        <div ref={cubeRef} />
+        <Cube hintFacelets="floating" />
       </Paper>
     </Container>
   );

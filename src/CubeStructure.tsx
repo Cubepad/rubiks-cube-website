@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Title,
@@ -11,7 +10,7 @@ import {
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import classes from "./CubeNotation.module.css";
-import { TwistyPlayer } from "cubing/twisty";
+import { useCubePlayer, usePlayback } from "./useCubePlayer";
 
 interface CubePart {
   name: string;
@@ -35,51 +34,18 @@ const cubeParts: CubePart[] = [
 ];
 
 const CubePartCard = ({ name, description, stickering }: CubePart) => {
-  const playerRef = useRef<HTMLDivElement>(null);
-  const twistyPlayerRef = useRef<TwistyPlayer | null>(null);
-  const [isRotating, setIsRotating] = useState(false);
-
-  useEffect(() => {
-    if (playerRef.current) {
-      playerRef.current.innerHTML = "";
-      const player = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: "",
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        experimentalStickering: stickering,
-        tempoScale: 0.8,
-      });
-      twistyPlayerRef.current = player;
-      playerRef.current.appendChild(player);
-    }
-  }, [stickering]);
-
-  const handleRotate = () => {
-    if (twistyPlayerRef.current) {
-      const rotationSequence = "y y y y x x x x";
-      twistyPlayerRef.current.alg = rotationSequence;
-      twistyPlayerRef.current.play();
-      setIsRotating(true);
-      twistyPlayerRef.current.tempoScale = 1.25;
-    }
-  };
-
-  const handleStop = () => {
-    if (twistyPlayerRef.current) {
-      twistyPlayerRef.current.pause();
-      twistyPlayerRef.current.alg = "";
-      setIsRotating(false);
-    }
-  };
+  const { containerRef, player } = useCubePlayer({
+    alg: "y y y y x x x x",
+    stickering,
+    speed: 1.25,
+  });
+  const { playing } = usePlayback(player);
 
   return (
     <Card shadow="sm" padding="lg" radius="lg" withBorder h="100%">
       <Card.Section>
         <div
-          ref={playerRef}
+          ref={containerRef}
           style={{
             width: "100%",
             height: "200px",
@@ -97,8 +63,8 @@ const CubePartCard = ({ name, description, stickering }: CubePart) => {
         {description}
       </Text>
       <Group gap="sm" mt="auto">
-        {isRotating ? (
-          <Button radius="md" variant="light" color="red" onClick={handleStop}>
+        {playing ? (
+          <Button radius="md" variant="light" color="red" onClick={() => player?.jumpToStart()}>
             Stop
           </Button>
         ) : (
@@ -106,7 +72,7 @@ const CubePartCard = ({ name, description, stickering }: CubePart) => {
             radius="md"
             variant="light"
             color="blue"
-            onClick={handleRotate}
+            onClick={() => player?.play()}
           >
             Rotate
           </Button>

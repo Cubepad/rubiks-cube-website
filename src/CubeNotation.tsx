@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import {
   Box,
   Title,
@@ -11,8 +10,7 @@ import {
 } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import classes from "./CubeNotation.module.css";
-import { TwistyPlayer } from "cubing/twisty";
-import { resetPlayer } from "./resetPlayer";
+import { useCubePlayer } from "./useCubePlayer";
 
 interface NotationItem {
   move: string;
@@ -97,43 +95,13 @@ const notationCategories: NotationCategory[] = [
 ];
 
 const NotationCard = ({ move, description }: NotationItem) => {
-  const playerRef = useRef<HTMLDivElement>(null);
-  const twistyPlayerRef = useRef<TwistyPlayer | null>(null);
-
-  useEffect(() => {
-    if (playerRef.current) {
-      playerRef.current.innerHTML = "";
-      const player = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: move,
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        tempoScale: 0.8,
-      });
-      twistyPlayerRef.current = player;
-      playerRef.current.appendChild(player);
-    }
-  }, [move]);
-
-  const handleReset = () => {
-    if (twistyPlayerRef.current) {
-      resetPlayer(twistyPlayerRef.current);
-    }
-  };
-
-  const handlePlay = () => {
-    if (twistyPlayerRef.current) {
-      twistyPlayerRef.current.play();
-    }
-  };
+  const { containerRef, player } = useCubePlayer({ alg: move });
 
   return (
     <Card shadow="sm" padding="lg" radius="lg" withBorder>
       <Card.Section>
         <div
-          ref={playerRef}
+          ref={containerRef}
           style={{
             width: "100%",
             height: "200px",
@@ -151,14 +119,14 @@ const NotationCard = ({ move, description }: NotationItem) => {
         {description}
       </Text>
       <Group gap="sm">
-        <Button radius="md" variant="light" color="blue" onClick={handlePlay}>
+        <Button radius="md" variant="light" color="blue" onClick={() => player?.play()}>
           Play
         </Button>
         <Button
           radius="md"
           variant="outline"
           color="gray"
-          onClick={handleReset}
+          onClick={() => player?.jumpToStart()}
         >
           Reset
         </Button>

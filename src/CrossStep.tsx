@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Box,
   Title,
@@ -12,8 +12,8 @@ import {
   Group,
 } from "@mantine/core";
 import { useNavigate } from "react-router";
-import { TwistyPlayer } from "cubing/twisty";
 import { useMediaQuery } from "@mantine/hooks";
+import LessonPlayer from "./LessonPlayer";
 import classes from "./CrossStep.module.css";
 
 interface Step {
@@ -82,8 +82,6 @@ const steps: Step[] = [
 ];
 
 const CrossStep = () => {
-  const playerRef = useRef<HTMLDivElement>(null);
-  const twistyPlayerRef = useRef<TwistyPlayer | null>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
   const [currentStep, setCurrentStep] = useState(0);
   const [stickeringMode, setStickeringMode] = useState<"full" | "Daisy">(
@@ -97,32 +95,6 @@ const CrossStep = () => {
       .slice(0, stepIndex)
       .map((step) => step.alg)
       .join(" ");
-  };
-
-  useEffect(() => {
-    if (playerRef.current) {
-      playerRef.current.innerHTML = "";
-      const setupAlg = getSetupAlg(currentStep);
-      const player = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: steps[currentStep].alg,
-        experimentalSetupAlg: `${scramble} ${setupAlg}`, // Scramble + cumulative setup
-        experimentalStickering: stickeringMode,
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        tempoScale: 0.8,
-      });
-      twistyPlayerRef.current = player;
-      playerRef.current.appendChild(player);
-    }
-  }, [currentStep, stickeringMode]);
-
-  const handlePlay = () => {
-    if (twistyPlayerRef.current) {
-      twistyPlayerRef.current.play();
-    }
   };
 
   return (
@@ -173,22 +145,15 @@ const CrossStep = () => {
             >
               {stickeringMode === "full" ? "Cross" : "Full"}
             </Button>
-            <div
-              ref={playerRef}
-              style={{
-                width: "100%",
-                height: "300px",
-                display: "flex",
-                justifyContent: "center",
-              }}
+            <LessonPlayer
+              key={currentStep}
+              alg={steps[currentStep].alg}
+              setupAlg={`${scramble} ${getSetupAlg(currentStep)}`}
+              stickering={stickeringMode}
+              height={300}
             />
           </Card>
           <Box mt="md" ta="center">
-            {steps[currentStep].alg && (
-              <Button radius="md" variant="light" onClick={handlePlay} mb="md">
-                Play
-              </Button>
-            )}
             <Text>
               Step {currentStep + 1} of {steps.length}
             </Text>

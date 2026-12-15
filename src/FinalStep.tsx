@@ -1,18 +1,15 @@
-import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Title,
   Text,
   Card,
   Container,
-  Button,
   List,
   Flex,
   Group,
 } from "@mantine/core";
-import { TwistyPlayer } from "cubing/twisty";
-import { resetPlayer } from "./resetPlayer";
 import { useMediaQuery } from "@mantine/hooks";
+import LessonPlayer from "./LessonPlayer";
 import classes from "./CrossStep.module.css";
 
 interface FinalStep {
@@ -39,51 +36,7 @@ const finalSteps: FinalStep[] = [
 ];
 
 const FinalStep = () => {
-  const finalPlayerRef = useRef<HTMLDivElement>(null);
-  const finalTwistyPlayerRef = useRef<TwistyPlayer | null>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const [isPlayingFinal, setIsPlayingFinal] = useState(false);
-
-  const initializeFinalPlayer = () => {
-    if (finalPlayerRef.current) {
-      finalPlayerRef.current.innerHTML = "";
-
-      const finalPlayer = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: finalSteps[0].alg,
-        experimentalSetupAlg: finalScramble,
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        tempoScale: 1.2,
-      });
-      finalTwistyPlayerRef.current = finalPlayer;
-      finalPlayerRef.current.appendChild(finalPlayer);
-    }
-  };
-
-  useEffect(() => {
-    initializeFinalPlayer();
-  }, []);
-
-  const handlePlayFinal = () => {
-    if (finalTwistyPlayerRef.current) {
-      if (isPlayingFinal) {
-        finalTwistyPlayerRef.current.pause();
-      } else {
-        finalTwistyPlayerRef.current.play();
-      }
-      setIsPlayingFinal(!isPlayingFinal);
-    }
-  };
-
-  const handleResetFinal = () => {
-    if (finalTwistyPlayerRef.current) {
-      resetPlayer(finalTwistyPlayerRef.current);
-      setIsPlayingFinal(false);
-    }
-  };
 
   return (
     <Container size="lg">
@@ -119,28 +72,11 @@ const FinalStep = () => {
             withBorder
             style={{ justifyContent: "center", alignItems: "center" }}
           >
-            <div
-              ref={finalPlayerRef}
-              style={{
-                width: "300px",
-                display: "flex",
-                justifyContent: "center",
-              }}
+            <LessonPlayer
+              alg={finalSteps[0].alg}
+              setupAlg={finalScramble}
+              speed={1.2}
             />
-            <Box mt="md" ta="center">
-              <Button
-                radius="md"
-                variant="light"
-                onClick={handlePlayFinal}
-                mr="xs"
-                color={isPlayingFinal ? "red" : "blue"}
-              >
-                {isPlayingFinal ? "Stop" : "Play"}
-              </Button>
-              <Button radius="md" variant="outline" onClick={handleResetFinal}>
-                Reset
-              </Button>
-            </Box>
           </Card>
           <Box style={{ maxWidth: "500px" }}>
             <Text fw={700} size="xl">

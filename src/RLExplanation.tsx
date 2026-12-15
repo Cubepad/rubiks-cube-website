@@ -1,8 +1,6 @@
-import {useEffect, useRef, useState} from "react";
 import {useMediaQuery} from "@mantine/hooks";
-import {Box, Button, Card, Container, Flex, List, Text, Title,} from "@mantine/core";
-import {TwistyPlayer} from "cubing/twisty";
-import { resetPlayer } from "./resetPlayer";
+import {Box, Card, Container, Flex, List, Text, Title,} from "@mantine/core";
+import LessonPlayer from "./LessonPlayer";
 import classes from "./CrossStep.module.css";
 
 const scramble =
@@ -40,67 +38,6 @@ const steps = [
 ];
 const RLExplanation = () => {
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const playerRefs = [
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-    useRef<HTMLDivElement>(null),
-  ];
-  const twistyPlayerRefs = [
-    useRef<TwistyPlayer | null>(null),
-    useRef<TwistyPlayer | null>(null),
-    useRef<TwistyPlayer | null>(null),
-  ];
-  const [isPlaying, setIsPlaying] = useState([false, false, false]);
-
-  const initializePlayers = () => {
-    playerRefs.forEach((ref, index) => {
-      if (ref.current) {
-        ref.current.innerHTML = "";
-        const player = new TwistyPlayer({
-          puzzle: "3x3x3",
-          alg: steps[index].alg,
-          experimentalSetupAlg: steps[index].setupAlg,
-          hintFacelets: "none",
-          backView: "none",
-          background: "none",
-          controlPanel: "none",
-          tempoScale: 0.8,
-        });
-        twistyPlayerRefs[index].current = player;
-        ref.current.appendChild(player);
-      }
-    });
-  };
-
-  useEffect(() => {
-    initializePlayers();
-  }, []);
-
-  const handlePlay = (index: number) => {
-    if (twistyPlayerRefs[index].current) {
-      if (isPlaying[index]) {
-        twistyPlayerRefs[index].current.pause();
-      } else {
-        twistyPlayerRefs[index].current.play();
-      }
-      setIsPlaying((prev) => {
-        const newPlaying = [...prev];
-        newPlaying[index] = !newPlaying[index];
-        return newPlaying;
-      });
-    }
-  };
-
-  const handleReset = (index: number) => {
-    if (twistyPlayerRefs[index].current) {
-      resetPlayer(twistyPlayerRefs[index].current);
-      setIsPlaying((prev) => {
-        const newPlaying = [...prev];
-        newPlaying[index] = false;
-        return newPlaying;
-      });
-    }
-  };
 
   return (
     <Container size="lg">
@@ -136,32 +73,7 @@ const RLExplanation = () => {
             }}
           >
             <Card shadow="sm" radius="lg" withBorder>
-              <div
-                ref={playerRefs[index]}
-                style={{
-                  width: "300px",
-                  display: "flex",
-                  justifyContent: "center",
-                }}
-              />
-              <Box mt="md" ta="center">
-                <Button
-                  radius="md"
-                  variant="light"
-                  onClick={() => handlePlay(index)}
-                  mr="xs"
-                  color={isPlaying[index] ? "red" : "blue"}
-                >
-                  {isPlaying[index] ? "Stop" : "Play"}
-                </Button>
-                <Button
-                  radius="md"
-                  variant="outline"
-                  onClick={() => handleReset(index)}
-                >
-                  Reset
-                </Button>
-              </Box>
+              <LessonPlayer alg={step.alg} setupAlg={step.setupAlg} />
             </Card>
             <Box style={{maxWidth: "90%",}} mt="md" ta="left">
               <Text fw={700} size="xl" mb="md">

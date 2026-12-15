@@ -1,17 +1,14 @@
-import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Title,
   Text,
   Card,
   Container,
-  Button,
   List,
   Flex,
 } from "@mantine/core";
-import { TwistyPlayer } from "cubing/twisty";
-import { resetPlayer } from "./resetPlayer";
 import { useMediaQuery } from "@mantine/hooks";
+import LessonPlayer from "./LessonPlayer";
 import classes from "./CrossStep.module.css";
 
 interface Step {
@@ -48,82 +45,7 @@ const steps: Step[] = [
 ];
 
 const RLAlg = () => {
-  const rightyPlayerRef = useRef<HTMLDivElement>(null);
-  const leftyPlayerRef = useRef<HTMLDivElement>(null);
-  const rightyTwistyPlayerRef = useRef<TwistyPlayer | null>(null);
-  const leftyTwistyPlayerRef = useRef<TwistyPlayer | null>(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const [isPlayingRighty, setIsPlayingRighty] = useState(false);
-  const [isPlayingLefty, setIsPlayingLefty] = useState(false);
-
-  const initializePlayers = () => {
-    if (rightyPlayerRef.current && leftyPlayerRef.current) {
-      rightyPlayerRef.current.innerHTML = "";
-      leftyPlayerRef.current.innerHTML = "";
-
-      const rightyPlayer = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: steps[0].alg,
-        experimentalSetupAlg: scramble,
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        tempoScale: 0.8,
-      });
-      rightyTwistyPlayerRef.current = rightyPlayer;
-      rightyPlayerRef.current.appendChild(rightyPlayer);
-
-      const leftyPlayer = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: steps[1].alg,
-        experimentalSetupAlg: scramble,
-        hintFacelets: "none",
-        backView: "none",
-        background: "none",
-        controlPanel: "none",
-        tempoScale: 0.8,
-      });
-      leftyTwistyPlayerRef.current = leftyPlayer;
-      leftyPlayerRef.current.appendChild(leftyPlayer);
-    }
-  };
-
-  useEffect(() => {
-    initializePlayers();
-  }, []);
-
-  const handlePlayRighty = () => {
-    if (rightyTwistyPlayerRef.current) {
-      if (isPlayingRighty) {
-        rightyTwistyPlayerRef.current.pause();
-      } else {
-        rightyTwistyPlayerRef.current.play();
-      }
-      setIsPlayingRighty(!isPlayingRighty);
-    }
-  };
-
-  const handlePlayLefty = () => {
-    if (leftyTwistyPlayerRef.current) {
-      if (isPlayingLefty) {
-        leftyTwistyPlayerRef.current.pause();
-      } else {
-        leftyTwistyPlayerRef.current.play();
-      }
-      setIsPlayingLefty(!isPlayingLefty);
-    }
-  };
-
-  const handleReset = (index: number) => {
-    if (index === 0 && rightyTwistyPlayerRef.current) {
-      resetPlayer(rightyTwistyPlayerRef.current);
-      setIsPlayingRighty(false);
-    } else if (index === 1 && leftyTwistyPlayerRef.current) {
-      resetPlayer(leftyTwistyPlayerRef.current);
-      setIsPlayingLefty(false);
-    }
-  };
 
   return (
     <Container size="xl">
@@ -157,38 +79,7 @@ const RLAlg = () => {
             style={{ flex: 1 }}
           >
             <Card shadow="sm" radius="lg" withBorder style={{ width: "100%", justifyContent: "center", alignItems: "center"  }}>
-              <div
-                ref={index === 0 ? rightyPlayerRef : leftyPlayerRef}
-                style={{
-                  width: "300px",
-                  display: "flex",
-                  justifyContent: "center",
-                }}
-              />
-              <Box mt="md" ta="center">
-                <Button
-                  radius="md"
-                  variant="light"
-                  onClick={index === 0 ? handlePlayRighty : handlePlayLefty}
-                  mr="xs"
-                  color={
-                    (index === 0 && isPlayingRighty) || (index === 1 && isPlayingLefty)
-                      ? "red"
-                      : "blue"
-                  }
-                >
-                  {(index === 0 && isPlayingRighty) || (index === 1 && isPlayingLefty)
-                    ? "Stop"
-                    : "Play"}
-                </Button>
-                <Button
-                  radius="md"
-                  variant="outline"
-                  onClick={() => handleReset(index)}
-                >
-                  Reset
-                </Button>
-              </Box>
+              <LessonPlayer alg={step.alg} setupAlg={scramble} />
             </Card>
 
             <Box>

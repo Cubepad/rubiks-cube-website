@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import { Container, Title, Text, List, Grid, Card, Paper } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import {
@@ -9,7 +9,7 @@ import {
   IconProps
 } from "@tabler/icons-react";
 import { motion, AnimatePresence } from "motion/react";
-import { TwistyPlayer } from "cubing/twisty";
+import Cube from "./Cube";
 import classes from "./WhyLearn.module.css";
 
 interface BenefitCardProps {
@@ -49,22 +49,7 @@ const BenefitCard: React.FC<BenefitCardProps> = ({
 
 const WhyLearnExtended: React.FC = () => {
   const isMobile = useMediaQuery("(max-width: 768px)");
-  const cubeRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState<number>(0);
-
-  useEffect(() => {
-    if (cubeRef.current) {
-      cubeRef.current.innerHTML = "";
-      const player = new TwistyPlayer({
-        puzzle: "3x3x3",
-        alg: "",
-        background: "none",
-        controlPanel: "none",
-        hintFacelets: "none",
-      });
-      cubeRef.current.appendChild(player);
-    }
-  }, []);
 
   const benefits = [
     { title: "Cognitive Benefits", icon: IconBrain, color: "blue" },
@@ -227,7 +212,7 @@ const WhyLearnExtended: React.FC = () => {
               alignItems: "center",
             }}
           >
-            <div ref={cubeRef} />
+            <Cube />
           </Paper>
         </Grid.Col>
       </Grid>
